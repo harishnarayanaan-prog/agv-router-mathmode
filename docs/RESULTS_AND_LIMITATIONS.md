@@ -114,13 +114,30 @@ Defaults: `speeds=[0.3, 0.5, 0.7]`, `a0=3.0`, `a2=8.0`, `w_t=1.0`. Switching thr
 
 ---
 
-## 6. Parity Check (`python/check_parity.py`)
+## 6. Warehouse Aisle Congestion Test (`python/exp_warehouse.py`)
+
+14×9 warehouse grid with shelf blocks `{(x, y) for x in 2..11 for y in (2, 3, 5, 6)}`, $N=10$ AGVs, $K=10$, 30 seeds (`9000..9029`). All 30/30 instances were solved for $\kappa \in \{0.0, 0.5, 2.0\}$ (`n_common = 30`). Paired differences are versus default $\kappa = 0.5$:
+
+| Comparison vs $\kappa=0.5$ | Metric | Mean diff [95% CI] | Unadjusted $p$ |
+|---|---|---|---|
+| $\kappa = 0.0$ (no congestion) | Weighted cost $J$ | **-1.289** [-1.802, -0.776] (-0.22%) | 1.74e-05 |
+| $\kappa = 0.0$ | Waits (steps) | -0.833 [-1.593, -0.073] | 0.0328 |
+| $\kappa = 0.0$ | Makespan (steps) | -0.267 [-0.591, +0.058] (-0.49%) | 0.103 |
+| $\kappa = 2.0$ (strong congestion) | Weighted cost $J$ | **+4.007** [+2.330, +5.684] (+0.71%) | 3.48e-05 |
+| $\kappa = 2.0$ | Waits (steps) | +2.867 [+0.627, +5.107] | 0.0139 |
+| $\kappa = 2.0$ | Makespan (steps) | +1.733 [+0.075, +3.392] (+3.84%) | 0.0411 |
+
+Removing the congestion term ($\kappa=0$) slightly improved one-shot weighted cost ($-0.22\%$), while a strong multiplier ($\kappa=2$) worsened weighted cost ($+0.71\%$), waits ($+2.87$ steps), and makespan ($+1.73$ steps).
+
+---
+
+## 7. Parity Check (`python/check_parity.py`)
 
 Headless Node.js execution of the planner extracted from [`index.html`](../index.html) matched `python/algo.py` on **6/6** fixed 8×8 instances (`seeds 101..106`) with identical fleet costs and identical routes.
 
 ---
 
-## 7. Honest Limitations and Future Work
+## 8. Honest Limitations and Future Work
 
 **Limitations:**
 - All physical and congestion parameters are **assumed**, not calibrated on real hardware.
