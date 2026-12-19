@@ -10,7 +10,7 @@ AGVs in warehouses and campuses are usually routed by shortest distance, which i
 
 **Live demo (3D & 2D):** https://harishnarayanaan-prog.github.io/agv-router-mathmode/
 **Project page:** https://harishnarayanaan-prog.github.io/agv-router-mathmode/project.html
-**Study guide:** [P11_AGV_Routing_Study_Guide_Final.pdf](docs/P11_AGV_Routing_Study_Guide_Final.pdf) *(note: predates the Phase 1–3 corrections; current numbers are in [RESULTS_AND_LIMITATIONS.md](docs/RESULTS_AND_LIMITATIONS.md))*
+**Study guide:** [P11_AGV_Routing_Study_Guide_Updated.pdf](docs/P11_AGV_Routing_Study_Guide_Updated.pdf) *(updated with all Phase 1–3 corrections, Fair-B1, warehouse negative result, 3D simulation & 37/39 parity; supersedes [P11_AGV_Routing_Study_Guide_Final.pdf](docs/P11_AGV_Routing_Study_Guide_Final.pdf))*
 
 > Ramanujan MathMode 2026 — Problem P11: Graph-Theoretic Pathfinding and Intelligent Navigation for Autonomous Robots.
 > *All results use toy parameters in simulation only.*

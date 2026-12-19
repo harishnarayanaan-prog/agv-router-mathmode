@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>P11: Turn- and Energy-Aware Multi-AGV Routing — Updated Study Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-center {
+      content: "Ramanujan MathMode 2026 | P11: Multi-AGV Routing — Updated Study Guide | Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #0f172a;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .cover {
+    border: 2px solid #1e3a8a;
+    border-radius: 10px;
+    padding: 28px 26px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    margin-bottom: 18px;
+    page-break-after: always;
+  }
+  .badge {
+    display: inline-block;
+    background: #1e3a8a;
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  h1.title {
+    font-size: 22pt;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 12px 0 6px 0;
+  }
+  .subtitle {
+    font-size: 11.5pt;
+    color: #334155;
+    margin: 0 0 14px 0;
+  }
+  .meta-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 9.2pt;
+  }
+  .meta-box p { margin: 4px 0; }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 10px 12px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    break-inside: avoid;
+  }
+  .callout.warn {
+    background: #fffbeb;
+    border-left-color: #d97706;
+  }
+  .callout.good {
+    background: #ecfdf5;
+    border-left-color: #059669;
+  }
+  h2 {
+    font-size: 13.5pt;
+    color: #1e3a8a;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin: 18px 0 8px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    color: #0f172a;
+    margin: 12px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 5px 0 8px 0; }
+  ul, ol { margin: 4px 0 8px 20px; padding: 0; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.7pt;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .eq {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    font-size: 10.5pt;
+    text-align: center;
+    break-inside: avoid;
+  }
+  code, pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #f1f5f9;
+    border-radius: 4px;
+  }
+  code { padding: 1px 4px; }
+  pre {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+  .fig {
+    text-align: center;
+    margin: 10px 0 14px 0;
+    break-inside: avoid;
+  }
+  .fig img {
+    max-width: 96%;
+    max-height: 290px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+  .fig-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    break-inside: avoid;
+    margin: 10px 0;
+  }
+  .fig-row .fig {
+    flex: 1;
+    margin: 0;
+  }
+  .fig-row img {
+    max-width: 100%;
+    max-height: 220px;
+  }
+  .figcap {
+    font-size: 8.3pt;
+    color: #475569;
+    margin-top: 4px;
+  }
+  .toc {
+    columns: 2;
+    column-gap: 20px;
+    font-size: 9.2pt;
+    margin: 8px 0;
+  }
+  .toc div { margin-bottom: 3px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="badge">Ramanujan MathMode 2026 — Problem P11 (Updated Study Guide)</span>
+  <h1 class="title">Turn- and Energy-Aware Multi-AGV Routing</h1>
+  <p class="subtitle">Graph-Theoretic Pathfinding, Closed-Form Speed &amp; Turn Analysis, Certified Optimality-Gap Bounds, and Interactive 3D Web Simulation</p>
+
+  <div class="meta-box">
+    <p><strong>Author:</strong> Harish Narayanaan V — IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai</p>
+    <p><strong>Live 3D Demo:</strong> <code>https://harishnarayanaan-prog.github.io/agv-router-mathmode/</code></p>
+    <p><strong>Project Page:</strong> <code>https://harishnarayanaan-prog.github.io/agv-router-mathmode/project.html</code></p>
+    <p><strong>Repository:</strong> <code>https://github.com/harishnarayanaan-prog/agv-router-mathmode</code></p>
+    <p><strong>Reproducibility Tag:</strong> Baseline snapshot <code>v1-before-improvement</code>; all updated experiments logged in <code>results/*.csv</code> and <code>results/*.json</code>.</p>
+  </div>
+
+  <div class="callout warn" style="margin-top:16px;">
+    <strong>What Changed in This Updated Guide (Superseding <code>P11_AGV_Routing_Study_Guide_Final.pdf</code>):</strong>
+    <ul>
+      <li><strong>Corrected Framing:</strong> Removed "congestion-aware" from titles, novelty claims, and contribution lists. The congestion multiplier <i>m</i> = 1 + &kappa;(<i>n</i>/cap)<sup><i>p</i></sup> is framed honestly as an <em>optional penalty tested with no one-shot benefit</em> (and hurts at &kappa; = 2).</li>
+      <li><strong>Fixed Statistical &amp; Ablation Protocol:</strong> Uses pairwise solved seed sets with <i>n</i> reported explicitly, relative % computed as 100 &times; mean(&Delta;) / mean(reference), absolute differences only for waits, 95% <i>t</i>-intervals, Holm correction per scenario, and a new <strong>Fair B1 (Variant G)</strong> baseline matching B2's wait cost.</li>
+      <li><strong>Expanded Experiments:</strong> Added 30-seed warehouse tests at <i>N</i> = 10 and <i>N</i> = 16, 20-seed 12&times;12 scaling for both <i>K</i> = 1 and <i>K</i> = 10, a <i>K</i> = 1 start-crossing diagnostic (8/8 failures), and 39-case Python&harr;JS parity checks (37/39 PASS).</li>
+      <li><strong>3D Simulation Added:</strong> Offline-capable Three.js r128 3D view (<code>vendor/three.min.js</code>, <code>js/view3d.js</code>) with Space-Time (<i>x</i>, <i>y</i>, <i>t</i>) view and live Certified Gap Upper Bound HUD.</li>
+    </ul>
+  </div>
+
+  <h3>Contents</h3>
+  <div class="toc">
+    <div>1. Executive Summary &amp; Problem Statement</div>
+    <div>2. Ten-Block System Architecture</div>
+    <div>3. Graph &amp; Search Fundamentals</div>
+    <div>4. Exact Physical Cost Model &amp; Units</div>
+    <div>5. Lemmas 1–3: Admissibility, Consistency, Certified Gap</div>
+    <div>6. Closed-Form Speed Optimum &amp; Thresholds</div>
+    <div>7. Expected Turns Identity &amp; Verification</div>
+    <div>8. Prioritised Planning Incompleteness &amp; Diagnostic</div>
+    <div>9. Verified Experimental Results (Phase 1)</div>
+    <div>10. Interactive 3D &amp; 2D Simulation + Parity</div>
+    <div>11. Literature Positioning (Verify DOIs Before Citing)</div>
+    <div>12. Honest Limitations, Slide Plan &amp; Judge Q&amp;A</div>
+  </div>
+</div>
+
+<h2>1. Executive Summary &amp; Problem Statement</h2>
+<p>Automated Guided Vehicles (AGVs) in warehouses, factories, and campuses are commonly routed using <strong>shortest-distance planning</strong>. Shortest distance treats every grid edge equally and ignores three physical costs that dominate real robot operations:</p>
+<ul>
+  <li><strong>Turning delays &amp; turn energy:</strong> A 90&deg; turn requires deceleration, in-place rotation (&pi;/2 rad at angular speed &omega;), and stopping/re-acceleration overhead <i>t</i><sub>s</sub>, plus rotational energy.</li>
+  <li><strong>Speed-energy trade-off:</strong> Moving faster reduces travel time (1/<i>v</i>) but increases quadratic aerodynamic/rolling drag energy (<i>a</i><sub>0</sub> + <i>a</i><sub>2</sub><i>v</i><sup>2</sup>).</li>
+  <li><strong>Multi-AGV space-time conflicts:</strong> Independent shortest paths collide at vertices or swap along edges, forcing unplanned waits or deadlocks.</li>
+</ul>
+
+<div class="callout good">
+  <strong>Core Contribution (Careful Literature Wording):</strong> In the retrieved literature, we found no work that combines <strong>heading-aware cost</strong>, <strong>speed-dependent energy</strong>, an <strong>optional congestion multiplier</strong>, and <strong>conflict-free prioritised planning</strong> with a <strong>stated proof that the heuristic stays admissible and consistent</strong>, together with a <strong>per-instance certified optimality-gap upper bound</strong> and closed-form speed and turn identities.
+</div>
+
+<table>
+  <caption>Summary of Verified Repository Findings (Toy Parameters, Simulation Only)</caption>
+  <thead>
+    <tr><th>Check / Experiment</th><th>Scope</th><th>Verified Result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lemma 1 &amp; 2 (<code>check_lemmas.py</code>)</td><td>14,400 consistency transitions; 200 empty-reservation A* queries</td><td><strong>0 violations</strong>; max |<i>C</i><sub>A*</sub> &minus; <i>h</i>| = <strong>1.421&times;10<sup>&minus;14</sup></strong></td></tr>
+    <tr><td>Turn identity (<code>check_lemmas.py</code>)</td><td>8 grid sizes (1,1) to (8,8) brute-force vs 2<i>ab</i>/(<i>a</i>+<i>b</i>)</td><td>Exact match on all 8 pairs (max diff &le; 1.78&times;10<sup>&minus;15</sup>)</td></tr>
+    <tr><td>Speed thresholds (<code>exp_speed.py</code>)</td><td>7 weight ratios <i>w</i><sub>e</sub> &isin; {0, 0.1, 0.25, 0.5, 1, 2, 4}</td><td><strong>7/7 exact matches</strong> to thresholds 0.2976 &amp; 1.0417; convex in &tau;=1/<i>v</i></td></tr>
+    <tr><td>Certified gap bound (<code>exp_lowerbound.py</code>)</td><td>8&times;8 grid, <i>N</i> &isin; {4,6,8,10}, 30 seeds, <i>K</i>=10</td><td>Mean bound: <strong>2.65%</strong> (<i>N</i>=4), <strong>3.57%</strong> (<i>N</i>=6), <strong>6.00%</strong> (<i>N</i>=8), <strong>6.97%</strong> (<i>N</i>=10)</td></tr>
+    <tr><td>Ablation (<code>exp_ablation.py</code>)</td><td>8&times;8 (<i>N</i>=8) &amp; 10&times;10 (<i>N</i>=14), 30 seeds, Holm-corrected</td><td>Speed &amp; best-of-<i>K</i> help (+1.63% to +3.66%); B1 vs B2 +3.14% / +4.70%; Fair-B1 +4.40% / +5.47%; &kappa;=0 no hurt</td></tr>
+    <tr><td>Warehouse (<code>exp_warehouse.py</code>)</td><td>14&times;9 shelves, <i>N</i>=10 &amp; <i>N</i>=16, 30 seeds, &kappa; &isin; {0, 0.5, 2}</td><td><i>N</i>=10: &kappa;=0 slightly better (&minus;0.23%, <i>p</i>=0.000174); &kappa;=2 worse (+0.71%, <i>p</i>=0.000314). <i>N</i>=16: NS</td></tr>
+    <tr><td>Scaling (<code>exp_scaling.py</code>)</td><td>12&times;12 grid, <i>N</i>=2..20, 20 seeds, <i>K</i>=1 &amp; <i>K</i>=10</td><td><i>K</i>=1: 0.022s&rarr;0.296s (20/20&rarr;14/20); <i>K</i>=10: 0.040s&rarr;1.205s (20/20&rarr;19/20)</td></tr>
+    <tr><td>Parity &amp; Block Hash</td><td>39 cases (3 modes &times; 13 scenarios) + planner SHA-256</td><td><strong>37/39 PASS</strong> (13/13 full, 13/13 turn, 11/13 dist tie-break); SHA-256 unchanged</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Ten-Block System Architecture</h2>
+<p>The codebase cleanly separates the mathematical model, planning engine, verification harness, and 3D/2D browser visualization:</p>
+<table>
+  <thead>
+    <tr><th>Block</th><th>Component</th><th>Key File / Symbol</th><th>Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Grid &amp; Topology</td><td><code>build_grid(W, H, blocked)</code></td><td>4-connected lattice <i>G</i>=(<i>V</i>,<i>E</i>) with obstacle removal</td></tr>
+    <tr><td>2</td><td>Parameter Dict</td><td><code>P</code> in <code>python/algo.py</code></td><td>Physical constants (<i>d</i>, &omega;, <i>t</i><sub>s</sub>, <i>a</i><sub>0</sub>, <i>a</i><sub>2</sub>, &beta;, &gamma;, <i>P</i><sub>idle</sub>, <i>w</i><sub>t</sub>, <i>w</i><sub>e</sub>, &kappa;, speeds)</td></tr>
+    <tr><td>3</td><td>Transition Cost</td><td><code>move_cost()</code>, <code>wait_cost()</code></td><td>Turn + straight travel time/energy + optional congestion factor <i>m</i></td></tr>
+    <tr><td>4</td><td>Static Heuristic</td><td><code>cost_to_go(grid, goal, mode)</code></td><td>Reverse Dijkstra on (<i>v</i>, &theta;) giving exact single-AGV min cost</td></tr>
+    <tr><td>5</td><td>Reservation Table</td><td><code>Reservations</code></td><td>Stores occupied vertex-times (<i>v</i>, <i>t</i>) and directed edges (<i>u</i>&rarr;<i>v</i>, <i>t</i>)</td></tr>
+    <tr><td>6</td><td>Single-AGV Search</td><td><code>plan_one()</code> (Space-Time A*)</td><td>Searches (<i>v</i>, &theta;, <i>t</i>) with <i>f</i> = <i>g</i> + <i>h</i>(<i>v</i>, &theta;)</td></tr>
+    <tr><td>7</td><td>Fleet Coordination</td><td><code>prioritized()</code>, Best-of-<i>K</i></td><td>Tries <i>K</i> random priority orders; keeps lowest fleet cost</td></tr>
+    <tr><td>8</td><td>Evaluation &amp; Gap</td><td><code>fleet_metrics()</code>, <code>fleet_cost()</code></td><td>Unified physical scoring <i>J</i> and certified bound (<i>C</i> &minus; LB)/LB</td></tr>
+    <tr><td>9</td><td>Experiment Suite</td><td><code>python/exp_*.py</code>, <code>check_*.py</code></td><td>Reproducible 30-seed benchmarks saved to <code>results/</code></td></tr>
+    <tr><td>10</td><td>Web 3D &amp; 2D Demo</td><td><code>index.html</code>, <code>js/view3d.js</code></td><td>Interactive Three.js r128 3D + Space-Time (<i>x</i>,<i>y</i>,<i>t</i>) + 2D fallback</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Graph &amp; Search Fundamentals</h2>
+<ul>
+  <li><strong>Heading-Augmented Graph:</strong> Each physical cell <i>v</i> = (<i>x</i>, <i>y</i>) &isin; <i>V</i> is paired with a discrete heading &theta; &isin; {0, 1, 2, 3} (East, North, West, South). A state is (<i>v</i>, &theta;) for static planning and (<i>v</i>, &theta;, <i>t</i>) in space-time planning, where <i>t</i> &isin; &#8469;<sub>0</sub> is the discrete step index.</li>
+  <li><strong>Conflict Constraints:</strong> A joint plan is conflict-free if no two AGVs occupy the same cell at the same step (<em>vertex conflict</em>: <i>v</i><sub><i>i</i></sub>(<i>t</i>) &ne; <i>v</i><sub><i>j</i></sub>(<i>t</i>)) and no two AGVs swap along an edge in one step (<em>edge-swap conflict</em>: not (<i>v</i><sub><i>i</i></sub>(<i>t</i>) = <i>v</i><sub><i>j</i></sub>(<i>t</i>+1) and <i>v</i><sub><i>i</i></sub>(<i>t</i>+1) = <i>v</i><sub><i>j</i></sub>(<i>t</i>))).</li>
+  <li><strong>Space-Time A*:</strong> For agent <i>i</i>, each expansion considers waiting in place (<i>v</i>, &theta;, <i>t</i>+1) or moving to an unblocked neighbor <i>u</i> at each discrete speed <i>s</i> &isin; {0.3, 0.5, 0.7} m/s, provided neither (<i>u</i>, <i>t</i>+1) nor edge (<i>v</i>&rarr;<i>u</i>, <i>t</i>) is reserved.</li>
+</ul>
+
+<h2>4. Exact Physical Cost Model &amp; Units</h2>
+<p>Every transition from (<i>v</i>, &theta;) to neighbor (<i>u</i>, <i>k</i>) at speed <i>s</i> incurs turning angle &Delta;&theta; &isin; {0, &pi;/2, &pi;} (in code, turn steps <i>r</i> = min(|<i>k</i>&minus;&theta;|, 4&minus;|<i>k</i>&minus;&theta;|) &isin; {0, 1, 2} so &Delta;&theta; = <i>r</i>&pi;/2):</p>
+
+<div class="eq">
+  <i>T</i>(<i>r</i>, <i>s</i>) = (<i>r</i> &middot; &pi;/2) / &omega; + <strong>1</strong><sub><i>r</i>&gt;0</sub> &middot; <i>t</i><sub>s</sub> + <i>d</i> / <i>s</i>
+  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <i>E</i>(<i>r</i>, <i>s</i>) = <i>r</i> &middot; (&beta;&pi;/2 + &gamma;) + (<i>a</i><sub>0</sub> + <i>a</i><sub>2</sub><i>s</i><sup>2</sup>) &middot; <i>d</i>
+</div>
+
+<div class="eq">
+  <i>m</i>(<i>n</i>) = 1 + &kappa; &middot; (<i>n</i> / cap)<sup><i>p</i></sup> &ge; 1
+  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <i>c</i><sub>move</sub> = <i>m</i>(<i>n</i>) &middot; (<i>w</i><sub>t</sub> <i>T</i> + <i>w</i><sub>e</sub> <i>E</i>)
+  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <i>c</i><sub>wait</sub> = <i>m</i>(<i>n</i>) &middot; (<i>w</i><sub>t</sub> &Delta;<i>t</i> + <i>w</i><sub>e</sub> <i>P</i><sub>idle</sub> &Delta;<i>t</i>)
+</div>
+
+<table>
+  <caption>Model Parameters, Physical Units, and Default Values in <code>python/algo.py</code></caption>
+  <thead>
+    <tr><th>Symbol</th><th>Code Key</th><th>Default</th><th>Units</th><th>Meaning</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><i>d</i></td><td><code>d</code></td><td class="num">1.0</td><td>m</td><td>Grid cell edge length</td></tr>
+    <tr><td><i>s</i></td><td><code>speeds</code></td><td class="num">[0.3, 0.5, 0.7]</td><td>m/s</td><td>Discrete speed levels</td></tr>
+    <tr><td>&omega;</td><td><code>omega</code></td><td class="num">1.2</td><td>rad/s</td><td>In-place angular turn rate</td></tr>
+    <tr><td><i>t</i><sub>s</sub></td><td><code>ts</code></td><td class="num">0.4</td><td>s</td><td>Stop/start overhead per non-zero turn</td></tr>
+    <tr><td>&Delta;<i>t</i></td><td><code>dt</code></td><td class="num">1.5</td><td>s</td><td>Duration of one discrete wait step</td></tr>
+    <tr><td><i>a</i><sub>0</sub>, <i>a</i><sub>2</sub></td><td><code>a0</code>, <code>a2</code></td><td class="num">3.0, 8.0</td><td>J/m, J&middot;s<sup>2</sup>/m<sup>3</sup></td><td>Base rolling drag &amp; quadratic speed drag</td></tr>
+    <tr><td>&beta;, &gamma;</td><td><code>beta</code>, <code>gamma</code></td><td class="num">2.0, 1.5</td><td>J/rad, J</td><td>Rotational energy per rad &amp; per turn</td></tr>
+    <tr><td><i>P</i><sub>idle</sub></td><td><code>P_idle</code></td><td class="num">1.0</td><td>W (J/s)</td><td>Idle power draw during waits</td></tr>
+    <tr><td><i>w</i><sub>t</sub>, <i>w</i><sub>e</sub></td><td><code>wt</code>, <code>we</code></td><td class="num">1.0, 0.5</td><td>cost/s, cost/J</td><td>Objective weights in <i>J</i> = <i>w</i><sub>t</sub><i>T</i><sub>tot</sub> + <i>w</i><sub>e</sub><i>E</i><sub>tot</sub></td></tr>
+    <tr><td>&kappa;, cap, <i>p</i></td><td><code>kappa</code>, <code>cap</code>, <code>p</code></td><td class="num">0.5, 2.0, 2.0</td><td>dimensionless</td><td>Optional congestion penalty parameters</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Planner Variants Compared:</strong>
+<strong>B1 (<code>dist</code>)</strong> minimizes hop count (plus tiny turn tie-breaker and near-free waits 0.01);
+<strong>B2 (<code>turn</code>)</strong> uses full turn/time cost at fixed nominal speed 0.5 m/s with <i>w</i><sub>e</sub> = 0 and realistic wait cost <i>w</i><sub>t</sub>&Delta;<i>t</i>;
+<strong>Fair B1 (Variant G)</strong> matches B1's distance objective but sets wait cost equal to B2's <i>w</i><sub>t</sub>&Delta;<i>t</i>;
+<strong>Proposed (<code>full</code>)</strong> uses the full turn, speed, energy, and optional congestion model.</p>
+
+<h2>5. Lemmas 1–3: Admissibility, Consistency, and Certified Gap</h2>
+<p>Let <i>h</i>(<i>v</i>, &theta;) be the exact minimum-cost path from (<i>v</i>, &theta;) to the goal in the <em>static, uncongested</em> graph (<i>m</i> = 1, no waits, no reservations), computed via reverse Dijkstra in <code>cost_to_go()</code>.</p>
+<ul>
+  <li><strong>Lemma 1 (Admissibility):</strong> For every feasible space-time trajectory from (<i>v</i>, &theta;, <i>t</i>) to the goal, every move has congestion multiplier <i>m</i>(<i>n</i>) &ge; 1 and every wait adds non-negative cost <i>c</i><sub>wait</sub> &ge; 0. Therefore, actual remaining cost &ge; uncongested single-AGV cost &ge; <i>h</i>(<i>v</i>, &theta;).</li>
+  <li><strong>Lemma 2 (Consistency):</strong> For any transition (<i>v</i>, &theta;, <i>t</i>) &rarr; (<i>u</i>, <i>k</i>, <i>t</i>+1) with edge cost <i>c</i>, either it is a wait (<i>u</i>=<i>v</i>, <i>k</i>=&theta;, <i>c</i> &ge; 0 &rArr; <i>h</i>(<i>v</i>, &theta;) &le; <i>c</i> + <i>h</i>(<i>v</i>, &theta;)) or a move where <i>c</i> = <i>m</i>(<i>n</i>)<i>c</i><sub>0</sub> &ge; <i>c</i><sub>0</sub> and by Dijkstra's triangle inequality <i>h</i>(<i>v</i>, &theta;) &le; <i>c</i><sub>0</sub> + <i>h</i>(<i>u</i>, <i>k</i>) &le; <i>c</i> + <i>h</i>(<i>u</i>, <i>k</i>). Thus A* expands each state at most once with optimal constrained path cost.</li>
+  <li><strong>Lemma 3 (Certified Optimality-Gap Upper Bound):</strong> Let LB = &Sigma;<sub><i>i</i>=1..<i>N</i></sub> <i>h</i><sub><i>i</i></sub>(start<sub><i>i</i></sub>, &theta;<sub>0,<i>i</i></sub>). Ignoring inter-AGV conflicts is a relaxation of MAPF, so LB &le; <i>C</i>* (the true conflict-free fleet optimum). For any feasible plan of cost <i>C</i><sub>PP</sub> found by prioritised planning,
+    <div class="eq">Gap = (<i>C</i><sub>PP</sub> &minus; <i>C</i>*) / <i>C</i>* &le; (<i>C</i><sub>PP</sub> &minus; LB) / LB</div>
+    <strong>Conditions:</strong> Must use the same static cost and speed set as the planner, static cost for <i>C</i><sub>PP</sub>, and applies to solved instances only. It is an <em>upper bound</em> that loosens as congestion and conflicts grow.
+  </li>
+</ul>
+
+<h2>6. Closed-Form Speed Optimum &amp; Thresholds</h2>
+<p>Along a straight segment of length <i>d</i>, the per-metre weighted cost at continuous speed <i>v</i> &gt; 0 is:</p>
+<div class="eq">
+  <i>f</i>(<i>v</i>) = <i>w</i><sub>t</sub> / <i>v</i> + <i>w</i><sub>e</sub> (<i>a</i><sub>0</sub> + <i>a</i><sub>2</sub> <i>v</i><sup>2</sup>)
+  &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+  <i>f</i>'(<i>v</i>) = &minus;<i>w</i><sub>t</sub> / <i>v</i><sup>2</sup> + 2 <i>w</i><sub>e</sub> <i>a</i><sub>2</sub> <i>v</i> = 0
+  &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+  <i>v</i>* = ( <i>w</i><sub>t</sub> / (2 <i>a</i><sub>2</sub> <i>w</i><sub>e</sub>) )<sup>1/3</sup>
+</div>
+<ul>
+  <li><strong>Properties:</strong> Fixed rolling drag <i>a</i><sub>0</sub> drops out of <i>v</i>*. Sensitivities follow cube-root laws: exponent +1/3 on <i>w</i><sub>t</sub> and &minus;1/3 on <i>w</i><sub>e</sub> and <i>a</i><sub>2</sub>. Note that a uniform edge multiplier <i>m</i> multiplies both terms equally and cancels out of <i>v</i>* (if congestion only penalizes wait or scales energy/time asymmetrically, it shifts <i>v</i>*; in our code <i>m</i> multiplies the sum, leaving optimal speed invariant on an uncongested edge).</li>
+  <li><strong>Exact Switching Thresholds:</strong> Comparing discrete speeds <i>v</i><sub>1</sub> &lt; <i>v</i><sub>2</sub> directly gives the threshold ratio where both yield equal cost:
+    <div class="eq">(<i>w</i><sub>e</sub> / <i>w</i><sub>t</sub>)<sub>1|2</sub> = (1/<i>v</i><sub>1</sub> &minus; 1/<i>v</i><sub>2</sub>) / (<i>a</i><sub>2</sub> (<i>v</i><sub>2</sub><sup>2</sup> &minus; <i>v</i><sub>1</sub><sup>2</sup>))</div>
+    With defaults (<i>a</i><sub>2</sub> = 8, speeds 0.3, 0.5, 0.7): <strong>0.5 | 0.7</strong> switches at <strong>0.2976</strong>, and <strong>0.3 | 0.5</strong> switches at <strong>1.0417</strong>.</li>
+  <li><strong>Warning Against Rounding <i>v</i>*:</strong> At <i>w</i><sub>e</sub> = 1.0, <i>w</i><sub>t</sub> = 1.0, continuous <i>v</i>* = 0.397 m/s is closer to 0.3 than 0.5, yet direct evaluation proves 0.5 is strictly cheaper (0.397 &lt; 1.0417). Always use the thresholds.</li>
+  <li><strong>Convexity in Pace &tau; = 1/<i>v</i>:</strong> Energy per metre <i>e</i>(&tau;) = <i>a</i><sub>0</sub> + <i>a</i><sub>2</sub>/&tau;<sup>2</sup> has strictly increasing slopes between discrete levels (&minus;3.360 &lt; &minus;0.960), so every speed level is a supported Pareto point for some weight ratio.</li>
+</ul>
+
+<h2>7. Expected Turns Identity &amp; Verification</h2>
+<p>On an obstacle-free grid, any monotone shortest path taking <i>a</i> East steps and <i>b</i> North steps has length <i>a</i>+<i>b</i>. Picking a uniformly random monotone path (each of the (<i>a</i>+<i>b</i> choose <i>a</i>) paths equally likely), define indicator <i>I</i><sub><i>k</i></sub> = 1 if steps <i>k</i> and <i>k</i>+1 differ in direction (a turn). For each of the <i>a</i>+<i>b</i>&minus;1 adjacent pairs, symmetry gives P(<i>I</i><sub><i>k</i></sub> = 1) = 2<i>ab</i> / ((<i>a</i>+<i>b</i>)(<i>a</i>+<i>b</i>&minus;1)). By linearity of expectation:</p>
+<div class="eq">E[Turns] = (<i>a</i> + <i>b</i> &minus; 1) &middot; 2<i>ab</i> / ((<i>a</i> + <i>b</i>)(<i>a</i> + <i>b</i> &minus; 1)) = 2<i>ab</i> / (<i>a</i> + <i>b</i>)</div>
+<p>Brute-force enumeration in <code>python/check_lemmas.py</code> across (1,1), (2,2), (3,2), (3,3), (4,3), (5,5), (6,4), and (8,8) matched 2<i>ab</i>/(<i>a</i>+<i>b</i>) identically (max floating error &le; 1.78&times;10<sup>&minus;15</sup>). This identity motivates why shortest-distance routing (B1), which treats all monotone paths equally, averages ~<i>N</i> turns on an <i>N</i>&times;<i>N</i> square, whereas turn-aware routing picks the 1-turn L-path.</p>
+
+<h2>8. Prioritised Planning Incompleteness &amp; Diagnostic</h2>
+<p>Prioritised planning (PP) is fast and conflict-free, but <strong>incomplete</strong>. Classic 4-vertex corridor counterexample: vertices {A, B, C, D} with edges A&ndash;B, B&ndash;C, B&ndash;D; AGV 1 goes A&rarr;C, AGV 2 goes C&rarr;A. Whichever AGV plans first takes the direct path A&ndash;B&ndash;C and never vacates to D, blocking the second AGV permanently. Yet a coupled 4-step joint plan exists: <code>(A,C) &rarr; (B,C)</code>? No, AGV 2 steps aside: <code>(A,C) &rarr; (A,B) &rarr; (A,D) &rarr; (B,D) &rarr; (C,B) &rarr; (C,A)</code> (4-5 steps depending on simultaneous vs turn step).</p>
+<div class="callout">
+  <strong>Phase 1E Diagnostic (<code>diagnostic_k1.json</code>):</strong> On the 8&times;8 map at <i>N</i> = 10 with <i>K</i> = 1, 8 of 30 seeds failed. In <strong>8/8 (100%)</strong> of those failures, the failing AGV's start cell was crossed at some earlier time step by a higher-priority AGV — showing start-vertex blocking is the primary mechanism behind <i>K</i>=1 failures (diagnostic observation, not a formal proof).
+</div>
+
+<h2>9. Verified Experimental Results (Phase 1)</h2>
+<p><em>All tables below use the sign convention <strong>Difference = Variant &minus; Reference</strong> (positive = variant is worse). Relative % is 100 &times; mean(&Delta;) / mean(reference on the same paired seeds). Waits are reported as absolute differences only. P-values use Holm correction within each scenario.</em></p>
+
+<h3>9.1 Certified Gap Upper Bound (<code>exp_lowerbound.py</code>, 8&times;8, 30 seeds)</h3>
+<table>
+  <caption><i>K</i>=10 All-Solved Gap Bound vs Paired <i>K</i>=1 &minus; <i>K</i>=10 Difference (<i>n</i> = both solved)</caption>
+  <thead>
+    <tr><th><i>N</i></th><th><i>K</i>=10 Solved</th><th><i>K</i>=10 Mean Gap [95% CI] (Max)</th><th><i>K</i>=1 Solved</th><th>Paired <i>n</i></th><th>Paired (<i>K</i>=1 &minus; <i>K</i>=10) pp [95% CI]</th><th><i>p</i><sub>holm</sub></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>4</td><td class="num">30/30</td><td class="num">2.65% [0.53, 4.76] (max 21.84%)</td><td class="num">29/30</td><td class="num">29</td><td class="num">+2.43 pp [+0.37, +4.49]</td><td class="num">0.0224</td></tr>
+    <tr><td>6</td><td class="num">30/30</td><td class="num">3.57% [2.32, 4.82] (max 15.81%)</td><td class="num">29/30</td><td class="num">29</td><td class="num">+2.15 pp [+0.85, +3.45]</td><td class="num">0.00426</td></tr>
+    <tr><td>8</td><td class="num">30/30</td><td class="num">6.00% [4.62, 7.37] (max 13.71%)</td><td class="num">26/30</td><td class="num">26</td><td class="num">+2.68 pp [+1.58, +3.78]</td><td class="num">0.000139</td></tr>
+    <tr><td>10</td><td class="num">30/30</td><td class="num">6.97% [5.81, 8.13] (max 16.05%)</td><td class="num">22/30</td><td class="num">22</td><td class="num">+3.62 pp [+1.88, +5.37]</td><td class="num">0.000929</td></tr>
+  </tbody>
+</table>
+
+<div class="fig-row">
+  <div class="fig">
+    <img src="lb_gap.png" alt="Certified Gap Upper Bound">
+    <div class="figcap">Figure 1: Certified optimality-gap upper bound vs fleet size <i>N</i> (8&times;8 grid, 30 seeds).</div>
+  </div>
+  <div class="fig">
+    <img src="ablation.png" alt="Ablation Forest Plot">
+    <div class="figcap">Figure 2: Ablation % change in weighted cost <i>J</i> (95% CIs, Holm-corrected).</div>
+  </div>
+</div>
+
+<h3>9.2 Seven-Variant Ablation &amp; Decomposition (<code>exp_ablation.py</code>, 30 seeds each)</h3>
+<table>
+  <caption>Ablation Results (Variant &minus; Reference). Variants: A Full, B &kappa;=0, C Speed=0.5, D <i>K</i>=1, E B2 (turn), F B1 (dist), G Fair-B1</caption>
+  <thead>
+    <tr><th>Scenario</th><th>Comparison</th><th class="num"><i>n</i></th><th class="num">&Delta;<i>J</i> % [95% CI]</th><th class="num">&Delta;Energy %</th><th class="num">&Delta;Turns</th><th class="num">&Delta;Waits (abs)</th><th class="num">&Delta;Makespan %</th><th class="num"><i>p</i><sub>holm</sub> (<i>J</i>)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td rowspan="7">8&times;8, <i>N</i>=8<br>(Solved: A 29, B 29, C 29, D 26, E 28, F 29, G 30)</td><td>B (&kappa;=0) vs A</td><td class="num">29</td><td class="num">&minus;0.08% [&minus;0.14, &minus;0.01]</td><td class="num">&minus;0.10%</td><td class="num">+0.03</td><td class="num">&minus;0.03</td><td class="num">&minus;0.41%</td><td class="num">0.0202</td></tr>
+    <tr><td>C (<i>s</i>=0.5) vs A</td><td class="num">29</td><td class="num">+1.91% [+0.78, +3.04]</td><td class="num">&minus;17.80%</td><td class="num">+0.38</td><td class="num">&minus;0.24</td><td class="num">+26.44%</td><td class="num">0.00352</td></tr>
+    <tr><td>D (<i>K</i>=1) vs A</td><td class="num">26</td><td class="num">+3.00% [+1.44, +4.56]</td><td class="num">+1.15%</td><td class="num">+0.77</td><td class="num">+1.27</td><td class="num">+5.85%</td><td class="num">0.00136</td></tr>
+    <tr><td>E (B2) vs A</td><td class="num">28</td><td class="num">+2.09% [+0.87, +3.32]</td><td class="num">&minus;17.99%</td><td class="num">+0.43</td><td class="num">&minus;0.11</td><td class="num">+27.14%</td><td class="num">0.00352</td></tr>
+    <tr><td>F (B1) vs A</td><td class="num">28</td><td class="num">+5.19% [+3.24, +7.14]</td><td class="num">&minus;16.92%</td><td class="num">+6.18</td><td class="num">+1.71</td><td class="num">+26.52%</td><td class="num">0.000109</td></tr>
+    <tr><td><strong>F (B1) vs E (B2)</strong></td><td class="num">28</td><td class="num"><strong>+3.14% [+1.42, +4.87]</strong></td><td class="num">+1.54%</td><td class="num">+5.79</td><td class="num">+1.86</td><td class="num">&minus;0.37%</td><td class="num">0.00352</td></tr>
+    <tr><td><strong>G (Fair-B1) vs E (B2)</strong></td><td class="num">28</td><td class="num"><strong>+4.40% [+2.78, +6.01]</strong></td><td class="num">+2.06%</td><td class="num">+6.04</td><td class="num">+2.29</td><td class="num">+2.98%</td><td class="num">3.71e-05</td></tr>
+    <tr><td rowspan="7">10&times;10, <i>N</i>=14<br>(Solved: A 29, B 29, C 29, D 21, E 29, F 29, G 29)</td><td>B (&kappa;=0) vs A</td><td class="num">29</td><td class="num">&minus;0.18% [&minus;0.41, +0.05]</td><td class="num">+0.01%</td><td class="num">&minus;0.14</td><td class="num">&minus;0.34</td><td class="num">&minus;0.59%</td><td class="num">0.124</td></tr>
+    <tr><td>C (<i>s</i>=0.5) vs A</td><td class="num">29</td><td class="num">+1.64% [+1.08, +2.20]</td><td class="num">&minus;17.64%</td><td class="num">&minus;0.14</td><td class="num">&minus;1.07</td><td class="num">+22.77%</td><td class="num">3.04e-06</td></tr>
+    <tr><td>D (<i>K</i>=1) vs A</td><td class="num">21</td><td class="num">+3.66% [+2.24, +5.07]</td><td class="num">+1.52%</td><td class="num">+1.43</td><td class="num">+2.95</td><td class="num">+7.55%</td><td class="num">4.33e-05</td></tr>
+    <tr><td>E (B2) vs A</td><td class="num">29</td><td class="num">+1.63% [+1.04, +2.21]</td><td class="num">&minus;17.61%</td><td class="num">&minus;0.03</td><td class="num">&minus;0.97</td><td class="num">+22.49%</td><td class="num">9.94e-06</td></tr>
+    <tr><td>F (B1) vs A</td><td class="num">28</td><td class="num">+6.47% [+4.89, +8.05]</td><td class="num">&minus;15.86%</td><td class="num">+13.68</td><td class="num">+2.64</td><td class="num">+23.80%</td><td class="num">4.60e-08</td></tr>
+    <tr><td><strong>F (B1) vs E (B2)</strong></td><td class="num">29</td><td class="num"><strong>+4.70% [+3.34, +6.07]</strong></td><td class="num">+2.29%</td><td class="num">+13.38</td><td class="num">+3.76</td><td class="num">+1.50%</td><td class="num">5.51e-07</td></tr>
+    <tr><td><strong>G (Fair-B1) vs E (B2)</strong></td><td class="num">29</td><td class="num"><strong>+5.47% [+4.19, +6.75]</strong></td><td class="num">+2.88%</td><td class="num">+12.69</td><td class="num">+2.76</td><td class="num">+5.85%</td><td class="num">9.75e-09</td></tr>
+  </tbody>
+</table>
+<p><strong>Ablation Conclusions:</strong> (1) <strong>Best-of-<i>K</i></strong> improves both weighted cost (+3.00% / +3.66% worse without it) and reliability (26/30 &rarr; 29/30 at <i>N</i>=8; 21/30 &rarr; 29/30 at <i>N</i>=14). (2) <strong>Speed choice</strong> improves <i>J</i> (+1.64% to +1.91%) and cuts makespan by ~22–26% by selecting 0.7 m/s when <i>w</i><sub>e</sub>=0.5, while using ~17.7% more energy than fixed 0.5 m/s. (3) <strong>Turn/time awareness (B2 vs B1)</strong> cuts turns dramatically (~5.8 fewer turns at <i>N</i>=8, ~13.4 fewer at <i>N</i>=14), and <strong>Fair-B1 (G)</strong> confirms B1's disadvantage was <em>not</em> an artifact of its near-free waits (+4.40% and +5.47% worse than B2). (4) <strong>Congestion multiplier</strong> showed no benefit (&kappa;=0 slightly better by 0.08% at <i>N</i>=8, NS at <i>N</i>=14).</p>
+
+<h3>9.3 Warehouse Congestion Negative Result &amp; Scaling (<code>exp_warehouse.py</code>, <code>exp_scaling.py</code>)</h3>
+<table>
+  <caption>14&times;9 Warehouse Congestion Test (Reference: &kappa;=0.5, 30 seeds, <i>K</i>=10; Waits are Absolute)</caption>
+  <thead>
+    <tr><th>Scenario</th><th>Comparison</th><th class="num"><i>n</i></th><th class="num">&Delta;<i>J</i> % [95% CI]</th><th class="num">&Delta;Makespan %</th><th class="num">&Delta;Steps %</th><th class="num">&Delta;Waits (abs)</th><th class="num">&Delta;Turns</th><th class="num"><i>p</i><sub>holm</sub> (<i>J</i>)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td rowspan="2"><i>N</i>=10 (30/30/30 solved)</td><td>&kappa;=0.0 vs &kappa;=0.5</td><td class="num">30</td><td class="num">&minus;0.23% [&minus;0.33, &minus;0.13]</td><td class="num">&minus;1.02%</td><td class="num">&minus;0.67%</td><td class="num">&minus;0.833</td><td class="num">&minus;0.10</td><td class="num">0.000174</td></tr>
+    <tr><td>&kappa;=2.0 vs &kappa;=0.5</td><td class="num">30</td><td class="num">+0.71% [+0.36, +1.05]</td><td class="num">+2.87%</td><td class="num">+1.30%</td><td class="num">+2.867</td><td class="num">&minus;0.10</td><td class="num">0.000314</td></tr>
+    <tr><td rowspan="2"><i>N</i>=16 (26/25/25 solved)</td><td>&kappa;=0.0 vs &kappa;=0.5</td><td class="num">25</td><td class="num">&minus;0.26% [&minus;0.56, +0.04]</td><td class="num">&minus;0.25%</td><td class="num">&minus;0.13%</td><td class="num">+0.040</td><td class="num">&minus;0.60</td><td class="num">0.0939 (NS)</td></tr>
+    <tr><td>&kappa;=2.0 vs &kappa;=0.5</td><td class="num">24</td><td class="num">+0.15% [&minus;0.28, +0.58]</td><td class="num">+2.29%</td><td class="num">+0.86%</td><td class="num">+2.000</td><td class="num">+0.38</td><td class="num">0.474 (NS)</td></tr>
+  </tbody>
+</table>
+
+<div class="fig-row">
+  <div class="fig">
+    <img src="scaling.png" alt="Scaling Runtime and Success">
+    <div class="figcap">Figure 3: 12&times;12 scaling (20 seeds) — <i>K</i>=1 vs <i>K</i>=10 runtime and success rate.</div>
+  </div>
+  <div class="fig">
+    <img src="speed_check.png" alt="Speed Optimum and Thresholds">
+    <div class="figcap">Figure 4: Speed level transitions matching exact thresholds 0.2976 and 1.0417.</div>
+  </div>
+</div>
+
+<h2>10. Interactive 3D &amp; 2D Web Simulation &amp; Parity</h2>
+<p>The live browser simulation at <code>index.html</code> runs completely client-side with zero external network calls (Three.js r128 vendored in <code>vendor/three.min.js</code>, SHA-256 verified in <code>docs/VENDOR.md</code>; 3D controller in <code>js/view3d.js</code>):</p>
+<ul>
+  <li><strong>3D Animated Physics:</strong> AGVs rotate in place first (fraction (<i>r</i>&pi;/2/&omega; + <i>t</i><sub>s</sub>)/<i>T</i>), then translate smoothly along edges; speed-colored trails (0.3 blue, 0.5 green, 0.7 orange) and turn markers visualize energy hotspots.</li>
+  <li><strong>Space-Time (<i>x</i>, <i>y</i>, <i>t</i>) Toggle:</strong> Extrudes time vertically so judges see conflict-free 3D polylines that never cross at the same height.</li>
+  <li><strong>Live Certified Gap HUD &amp; Replanning:</strong> Computes LB and (<i>C</i> &minus; LB)/LB live in JS; clicking any floor cell drops a hazard block and triggers instant fleet replanning. WebGL failures fall back seamlessly to the 2D canvas.</li>
+  <li><strong>Parity &amp; Integrity (<code>check_parity.py</code>, <code>check_planner_unchanged.js</code>):</strong> <strong>37/39 PASS</strong> across B1, B2, and Proposed (13/13 Proposed, 13/13 B2, 11/13 B1 — the 2 B1 differences have equal optimal distance with different tie-breaking). Planner JS block SHA-256 matches <code>tools/planner_block.sha256</code> identically.</li>
+</ul>
+
+<div class="fig-row">
+  <div class="fig">
+    <img src="demo3d_iso.png" alt="3D Isometric View">
+    <div class="figcap">Figure 5: Live 3D isometric warehouse simulation with speed-colored paths and HUD.</div>
+  </div>
+  <div class="fig">
+    <img src="demo3d_spacetime.png" alt="3D Space-Time View">
+    <div class="figcap">Figure 6: Space-Time (<i>x</i>, <i>y</i>, <i>t</i>) view showing conflict-free separation in height.</div>
+  </div>
+</div>
+
+<h2>11. Literature Positioning (Verify DOIs Before Citing)</h2>
+<table>
+  <caption>Selected Related Work &amp; Honest Gap Statement (All Rows: VERIFY DOI BEFORE CITING)</caption>
+  <thead>
+    <tr><th>Reference</th><th>What It Does</th><th>What Differs Relative to P11</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Zhang et al. 2023 (MAPF with turn actions)</td><td>Adds turn actions &amp; heading states to CBS</td><td>Single-speed distance/turn; no speed-dependent energy or certified per-instance gap bound</td><td>VERIFY DOI</td></tr>
+    <tr><td>Fransen &amp; Van Eekelen 2021</td><td>Energy-efficient multi-AGV pathfinding</td><td>No heading-aware admissible heuristic proof or speed-threshold convexity analysis</td><td>VERIFY DOI</td></tr>
+    <tr><td>Xin et al. 2023</td><td>Energy-aware AGV scheduling &amp; routing</td><td>Uses MILP/metaheuristics; no lightweight Space-Time A* with Lemma 1–3 guarantees</td><td>VERIFY DOI</td></tr>
+    <tr><td>Li et al. 2022 (MAPF-LNS2)</td><td>Large neighborhood search repairing PP failures</td><td>Optimizes makespan/sum-of-costs; no physical energy or turn cost model</td><td>VERIFY DOI</td></tr>
+    <tr><td>Ma et al. 2019 (PP incompleteness)</td><td>Proves prioritised planning is incomplete</td><td>Matches our Section 8 counterexample; we add empirical <i>K</i>=1 start-blocking diagnostic</td><td>VERIFY DOI</td></tr>
+    <tr><td>Roy et al. 2015 (Queueing congestion)</td><td>Analytical queueing models for warehouse congestion</td><td>Macroscopic throughput; differs from our edge-occupancy penalty (which showed no one-shot benefit)</td><td>VERIFY DOI</td></tr>
+  </tbody>
+</table>
+
+<h2>12. Honest Limitations, 10-Slide Plan &amp; Judge Q&amp;A</h2>
+<ul>
+  <li><strong>Assumed physical parameters:</strong> Constants (<i>a</i><sub>0</sub>=3, <i>a</i><sub>2</sub>=8, &omega;=1.2, etc.) are plausible toy parameters, not calibrated to a physical robot.</li>
+  <li><strong>Simulation only, one-shot MAPF:</strong> No hardware testing or continuous lifelong pickup/delivery throughput experiments.</li>
+  <li><strong>Upper bound only:</strong> No MILP or CBS optimal solver was built; (<i>C</i><sub>PP</sub> &minus; LB)/LB is an upper bound on optimality gap.</li>
+  <li><strong>Scoring bias disclosure:</strong> All planners are evaluated under the Proposed objective <i>J</i>; we therefore also report neutral metrics (makespan, steps, turns, energy, waits) and Fair-B1 (Variant G).</li>
+  <li><strong>Congestion negative result:</strong> In one-shot planning, &kappa;=0.5 gave no measurable improvement over &kappa;=0, and &kappa;=2.0 hurt cost and waits.</li>
+</ul>
+
+<table>
+  <caption>10-Slide Presentation Structure (<code>docs/P11_AGV_Routing_Presentation_Updated.pptx</code>)</caption>
+  <thead>
+    <tr><th>Slide</th><th>Title</th><th>Core Takeaway</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Title &amp; MathMode Framing</td><td>Turn- &amp; energy-aware multi-AGV routing; live 3D demo + repo links</td></tr>
+    <tr><td>2</td><td>Problem &amp; Warehouse Impact</td><td>Why shortest-distance routing wastes turns, energy, and stalls fleets</td></tr>
+    <tr><td>3</td><td>Graph Model &amp; Physical Cost</td><td>Heading state (<i>v</i>, &theta;, <i>t</i>), turn/speed/energy equations, units</td></tr>
+    <tr><td>4</td><td>Space-Time A* &amp; Best-of-<i>K</i></td><td>Conflict-free reservations, <i>K</i> random priority orders, replanning</td></tr>
+    <tr><td>5</td><td>Mathematical Guarantees</td><td>Lemmas 1–3 (admissible, consistent, certified gap upper bound)</td></tr>
+    <tr><td>6</td><td>Speed &amp; Turn Identities</td><td>Closed-form <i>v</i>*, exact thresholds 0.2976 / 1.0417, 2<i>ab</i>/(<i>a</i>+<i>b</i>)</td></tr>
+    <tr><td>7</td><td>Experimental Ablation &amp; Gap</td><td>6.97% gap bound at <i>N</i>=10; Fair-B1 +4.40%/+5.47%; best-of-<i>K</i> &amp; speed</td></tr>
+    <tr><td>8</td><td>Congestion &amp; Scaling Honesty</td><td>&kappa; negative result on 14&times;9 warehouse; 12&times;12 runtime up to <i>N</i>=20</td></tr>
+    <tr><td>9</td><td>Live 3D &amp; Space-Time Demo</td><td>Three.js 3D fleet, (<i>x</i>,<i>y</i>,<i>t</i>) conflict-free height view, 37/39 parity</td></tr>
+    <tr><td>10</td><td>Limitations &amp; Future Work</td><td>Assumed params, no MILP, lifelong MAPF &amp; hardware calibration next</td></tr>
+  </tbody>
+</table>
+
+<h3>Quick Judge Q&amp;A</h3>
+<ol>
+  <li><strong>Q: Why not use MILP or CBS for exact optimality?</strong> <em>A:</em> MILP scales poorly beyond ~5–8 AGVs in real time; Space-Time A* + Best-of-<i>K</i> solves <i>N</i>=20 on 12&times;12 in ~1.2s while Lemma 3 still certifies an upper bound (6.97% mean at <i>N</i>=10) without running an exact solver.</li>
+  <li><strong>Q: Didn't B1 fail only because its waits were near-free (0.01)?</strong> <em>A:</em> We tested Fair-B1 (Variant G) with B2's exact wait cost <i>w</i><sub>t</sub>&Delta;<i>t</i>; Fair-B1 was still +4.40% (8&times;8) and +5.47% (10&times;10) worse than B2, proving turn awareness genuinely drives the gain.</li>
+  <li><strong>Q: Why keep the congestion term if &kappa; didn't help?</strong> <em>A:</em> Reporting negative results honestly is good science: in one-shot planning reservations already prevent collisions, so &kappa;=2 over-detours AGVs. It remains an optional parameter (&kappa;=0 recommended for one-shot).</li>
+  <li><strong>Q: Why shouldn't we round continuous <i>v</i>* to the nearest speed level?</strong> <em>A:</em> Because cost <i>f</i>(<i>v</i>) is asymmetric around <i>v</i>*; at <i>w</i><sub>e</sub>=1, <i>v</i>*=0.397 is closer to 0.3, yet 0.5 has strictly lower cost because 1.0 &lt; 1.0417.</li>
+</ol>
+
+</body>
+</html>
