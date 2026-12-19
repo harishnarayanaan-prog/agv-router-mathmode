@@ -1,7 +1,12 @@
 # AGV Router — Turn- and Energy-Aware Multi-AGV Routing
 
-> "This is an excellent opportunity to demonstrate your mathematical knowledge, analytical thinking and problem-solving skills by developing mathematical models and working simulations for real-world engineering and societal challenges."
-> — *Ramanujan MathMode'2026 call for participation*
+## What this project does
+
+AGVs in warehouses and campuses are usually routed by shortest distance, which ignores turning, energy and waiting. This project plans conflict-free routes for several AGVs at once on a graph, prices every move in time and energy, and lets each AGV choose its speed.
+
+- The model: each AGV's state is (position, heading, time). A move costs its seconds plus an exchange rate times its joules.
+- The mathematics: a heuristic proved never to overestimate, a certified bound on how far a plan can be from the best possible one, and closed-form results for the best speed and the expected number of turns.
+- The simulation: compare three planners on the same instance in 3D, block a cell, and watch the fleet replan.
 
 **Live demo (3D & 2D):** https://harishnarayanaan-prog.github.io/agv-router-mathmode/
 **Project page:** https://harishnarayanaan-prog.github.io/agv-router-mathmode/project.html

@@ -210,8 +210,14 @@
     <h1>Turn- and Energy-Aware Multi-AGV Routing on Graphs</h1>
     <p><strong>Ramanujan MathMode 2026 · Problem P11</strong> — Graph-Theoretic Pathfinding and Intelligent Navigation for Autonomous Robots</p>
     <div class="highlight-quote">
-      "This is an excellent opportunity to demonstrate your mathematical knowledge, analytical thinking and problem-solving skills by developing mathematical models and working simulations for real-world engineering and societal challenges."
-      <cite>— Ramanujan MathMode'2026 call for participation</cite>
+      <h2 style="margin-top:0;border:none;padding:0;font-size:1.05rem;">What this project does</h2>
+      <p style="margin:0.35rem 0;color:var(--text);">AGVs in warehouses and campuses are usually routed by shortest distance, which ignores turning, energy and waiting. This project plans conflict-free routes for several AGVs at once on a graph, prices every move in time and energy, and lets each AGV choose its speed.</p>
+      <ul style="margin:0.4rem 0;">
+        <li><strong>The model:</strong> each AGV's state is (position, heading, time). A move costs its seconds plus an exchange rate times its joules.</li>
+        <li><strong>The mathematics:</strong> a heuristic proved never to overestimate, a certified bound on how far a plan can be from the best possible one, and closed-form results for the best speed and the expected number of turns.</li>
+        <li><strong>The simulation:</strong> compare three planners on the same instance in 3D, block a cell, and watch the fleet replan.</li>
+      </ul>
+      <p style="margin:0.35rem 0 0;font-size:0.82rem;color:var(--muted);">Simulation only, with assumed parameters. See <a href="#limitations">Limitations</a> below.</p>
     </div>
     <p>Author: Harish Narayanaan V · IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai · <em>Simulation-only project, toy parameters</em></p>
     <div class="cta-row">
