@@ -1,155 +1,147 @@
 # Results and Limitations
 
-> **Note:** All parameters (`a0=3.0`, `a2=8.0`, `omega=1.0`, `t_stop=0.6`, `beta=1.2`, `gamma=0.9`, `p_idle=0.3`, `w_t=1.0`, `w_e=0.5`, `kappa=0.5`, `p=2`, `W=5`, `speeds=[0.3, 0.5, 0.7]`) are **assumed toy parameters**, and all results are **simulation only** produced by running the scripts in [`python/`](../python/) on this repository (`scipy` 1.18.1 used for $t$-intervals and $p$-values).
+> **Sign convention:** Every difference is `(variant - reference)`. **Positive** means the variant is worse (higher cost, more waits, more turns). Relative percentages are computed as `100 * mean(paired difference) / mean(reference over the SAME seeds)` — never per-seed division. For waits, only **absolute** differences are reported. All parameters are **assumed toy parameters**, and all results are **simulation only** (`scipy` 1.18.1 used for 95% $t$-intervals and $p$-values).
 
 ---
 
 ## 1. Heuristic & Turn Formula Checks (`python/check_lemmas.py`)
 
-- **Consistency (Lemma 2):** Tested on 6 random goals on the default 8×8 map with 2×2 central obstacle (`{(3,3),(3,4),(4,3),(4,4)}`), across all vertices, 4 headings, outgoing edges, and 3 speeds: **14,400 cases checked, 0 violations** (`max_violation = 0.0`).
-- **Exactness:** Across 200 random single-AGV queries with an empty `Reservations()`, the A\* plan cost matched `cost_to_go(grid, goal, "full")[(start, h0)]` with **max difference `1.421e-14`** (< `1e-9`).
-- **Turn formula:** Brute-force enumeration over all $\binom{a+b}{a}$ monotone lattice paths matched $2ab/(a+b)$ with `0.0` error on all 8 test pairs:
-
-| $(a, b)$ | Paths | Brute-force mean | $2ab/(a+b)$ |
-|---|---|---|---|
-| $(1, 1)$ | 2 | 1.0000 | 1.0000 |
-| $(2, 2)$ | 6 | 2.0000 | 2.0000 |
-| $(3, 2)$ | 10 | 2.4000 | 2.4000 |
-| $(3, 3)$ | 20 | 3.0000 | 3.0000 |
-| $(4, 3)$ | 35 | 3.4286 | 3.4286 |
-| $(5, 5)$ | 252 | 5.0000 | 5.0000 |
-| $(6, 4)$ | 210 | 4.8000 | 4.8000 |
-| $(8, 8)$ | 12,870 | 8.0000 | 8.0000 |
+- **Consistency (Lemma 2):** 6 random goals on the default 8×8 map with 2×2 central obstacle (`{(3,3),(3,4),(4,3),(4,4)}`), all vertices, 4 headings, outgoing edges, and 3 speeds: **14,400 cases checked, 0 violations** (`max_violation = 0.0`).
+- **Exactness:** 200 random single-AGV queries with empty `Reservations()`: A\* plan cost matched `cost_to_go` with **max difference `1.421e-14`** (< `1e-9`).
+- **Turn formula:** Brute-force enumeration matched $2ab/(a+b)$ with `0.0` error on all 8 pairs: `(1,1)=1.0`, `(2,2)=2.0`, `(3,2)=2.4`, `(3,3)=3.0`, `(4,3)=3.4286`, `(5,5)=5.0`, `(6,4)=4.8`, `(8,8)=8.0`.
 
 ---
 
 ## 2. Certified Lower-Bound Gap (`python/exp_lowerbound.py`)
 
-8×8 map with central 2×2 obstacle, 30 seeds (`1000..1029`) per $N \in \{4, 6, 8, 10\}$ and $K \in \{1, 10\}$, mode `"full"`, static cost $C_{\text{PP}}$. Note: $(C_{\text{PP}} - LB)/LB$ is an **upper bound** on the optimality gap, not the exact gap.
+8×8 map with central 2×2 obstacle, 30 seeds (`1000..1029`) per $N \in \{4, 6, 8, 10\}$ and $K \in \{1, 10\}$, mode `"full"`, static cost $C_{\text{PP}}$. Note: $(C_{\text{PP}} - LB)/LB$ is an **upper bound on the gap, not the gap**; it loosens with more conflicts.
 
-| $N$ | $K=1$ Solved | $K=1$ Mean [95% CI] | $K=1$ Max | $K=10$ Solved | $K=10$ Mean [95% CI] | $K=10$ Max |
-|---|---|---|---|---|---|---|
-| 4 | 29/30 | 4.15% [1.51, 6.78] | 28.24% | 30/30 | 2.65% [0.53, 4.76] | 29.58% |
-| 6 | 29/30 | 5.79% [3.42, 8.16] | 28.66% | 30/30 | 3.57% [2.32, 4.82] | 13.74% |
-| 8 | 26/30 | 8.45% [6.13, 10.77] | 26.12% | 30/30 | 6.00% [4.62, 7.37] | 17.53% |
-| 10 | 22/30 | 10.51% [8.22, 12.81] | 22.14% | 30/30 | 6.97% [5.81, 8.13] | 13.33% |
+### (i) & (ii) Success Counts & All-Solved Gap Bound (30 seeds each)
+
+| $N$ | $K=1$ Solved | $K=1$ Mean [95% CI] | $K=10$ Solved | $K=10$ Mean [95% CI] | $K=10$ Max |
+|---|---|---|---|---|---|
+| 4 | 29/30 | 4.15% [1.51, 6.78] | 30/30 | **2.65%** [0.53, 4.76] | 29.58% |
+| 6 | 29/30 | 5.79% [3.42, 8.16] | 30/30 | **3.57%** [2.32, 4.82] | 13.74% |
+| 8 | 26/30 | 8.45% [6.13, 10.77] | 30/30 | **6.00%** [4.62, 7.37] | 17.53% |
+| 10 | 22/30 | 10.51% [8.22, 12.81] | 30/30 | **6.97%** [5.81, 8.13] | 13.33% |
+
+### (iii) Paired $K=1$ vs $K=10$ on Seeds Solved by Both (`K=1 - K=10`, positive = $K=1$ worse)
+
+| $N$ | $n$ (both solved) | $K=1$ Mean | $K=10$ Mean | Diff (pp) [95% CI] | Holm $p$ |
+|---|---|---|---|---|---|
+| 4 | 29 | 4.15% | 1.72% | **+2.43** [+0.37, +4.49] | 0.0224 |
+| 6 | 29 | 5.79% | 3.64% | **+2.15** [+0.85, +3.45] | 0.00426 |
+| 8 | 26 | 8.45% | 5.77% | **+2.68** [+1.58, +3.78] | 0.000139 |
+| 10 | 22 | 10.51% | 6.89% | **+3.62** [+1.88, +5.37] | 0.000929 |
 
 ![Certified Lower-Bound Gap](lb_gap.png)
 
 ---
 
-## 3. Six-Variant Ablation (`python/exp_ablation.py`)
+## 3. Seven-Variant Ablation & Decomposition (`python/exp_ablation.py`)
 
-30 seeds (`5000..5029`) per scenario, evaluated under the default physical model $J = w_t(\text{time} + \text{waits}\cdot\Delta t) + w_e\cdot\text{energy}$. Paired differences (Variant $-$ A) are computed on instances solved by all six variants; $p$-values are Holm-adjusted across the 5 comparisons per scenario.
+30 seeds (`5000..5029`) per scenario. Sign convention: `variant - reference` (positive = variant is worse). Each comparison uses the pairwise set of $n$ seeds solved by **both** variants; $p$-values are Holm-adjusted across the 8 unique comparisons per scenario.
 
-### Scenario 1: $N=8$ on 8×8 map (`n_common = 25`, A mean $J = 261.32$)
+### Success Counts (out of 30 seeds; `ref_only_failed` = solved by A, failed by variant)
 
-| Variant vs A (full) | Solved | $\Delta J$ (%) [95% CI] | Holm $p$ | $\Delta E$ (%) | $\Delta$ Turns | $\Delta$ Waits | $\Delta$ Makespan |
+| Variant | 8×8 ($N=8$) Solved (ref-only failed) | 10×10 ($N=14$) Solved (ref-only failed) |
+|---|---|---|
+| A: Full model (`full`, $K=10$) | 29/30 (0) | 29/30 (0) |
+| B: No congestion ($\kappa=0$) | 29/30 (0) | 29/30 (0) |
+| C: No speed choice (`0.5 m/s`) | 29/30 (0) | 29/30 (0) |
+| D: No best-of-$K$ ($K=1$) | 26/30 (3) | 21/30 (8) |
+| E: B2 turn-aware (`turn`, $K=10$) | 28/30 (1) | 29/30 (0) |
+| F: B1 distance-only (`dist`, $K=10$) | 29/30 (0) | 29/30 (0) |
+| G: Fair B1 (`dist`, wait = $w_t\Delta t$) | 30/30 (0) | 29/30 (0) |
+
+### Scenario 1: $N=8$ on 8×8 map (`variant - reference`, positive = variant worse)
+
+| Comparison | $n$ | $\Delta J$ (%) [95% CI] | Holm $p$ | $\Delta E$ (%) | $\Delta$ Turns (%) | $\Delta$ Waits (abs) | $\Delta$ Makespan (%) |
 |---|---|---|---|---|---|---|---|
-| A: Full model (ref) | 29/30 | — | — | — | — | — | — |
-| B: No congestion ($\kappa=0$) | 29/30 | -0.08% [-0.14, -0.01] | 0.0339 | -0.17% | -0.04 | +0.00 | +0.04 |
-| C: No speed choice (0.5 m/s) | 29/30 | +1.71% [+0.59, +2.82] | 0.00937 | +2.09% | +0.28 | +3.00 | +0.00 |
-| D: No best-of-$K$ ($K=1$) | 26/30 | +3.07% [+1.55, +4.60] | 0.00140 | +2.31% | +0.48 | +1.72 | +0.60 |
-| E: B2 turn-aware | 28/30 | +2.14% [+0.80, +3.49] | 0.00937 | +3.55% | +0.72 | -0.28 | -0.08 |
-| F: B1 distance-only | 29/30 | +5.49% [+3.69, +7.29] | 8.27e-06 | +4.28% | +3.28 (+24.0%) | +4.24 | +2.32 |
+| B (no cong) vs A (full) | 29 | -0.08% [-0.15, -0.01] | 0.0202 | -0.14% | -0.25% | +0.00 | +0.12% |
+| C (no speed) vs A (full) | 29 | +1.91% [+0.85, +2.97] | 0.00352 | +2.34% | +3.05% | +2.72 | +0.12% |
+| D ($K=1$) vs A (full) | 26 | +3.00% [+1.54, +4.46] | 0.00136 | +2.18% | +3.39% | +1.69 | +2.22% |
+| E (B2 turn) vs A (full) | 28 | +2.09% [+0.91, +3.27] | 0.00352 | +3.43% | +5.24% | -0.25 | -0.52% |
+| F (B1 dist) vs A (full) | 29 | +5.34% [+3.80, +6.89] | 7.19e-07 | +4.29% | +23.60% | +3.79 | +7.87% |
+| G (fair B1) vs A (full) | 29 | +6.81% [+5.28, +8.35] | 6.14e-09 | +7.33% | +28.93% | -1.41 | +7.12% |
+| **F (B1) vs E (B2)** (turn/time) | 28 | **+3.14%** [+1.42, +4.87] | 0.00352 | +0.76% | +17.16% | +4.04 | +8.09% |
+| **G (fair B1) vs E (B2)** | 28 | **+4.40%** [+2.78, +6.01] | 3.71e-05 | +3.56% | +21.89% | -1.25 | +7.31% |
 
-### Scenario 2: $N=14$ on 10×10 map (`n_common = 21`, A mean $J = 538.20$)
+### Scenario 2: $N=14$ on 10×10 map (`variant - reference`, positive = variant worse)
 
-| Variant vs A (full) | Solved | $\Delta J$ (%) [95% CI] | Holm $p$ | $\Delta E$ (%) | $\Delta$ Turns | $\Delta$ Waits | $\Delta$ Makespan |
+| Comparison | $n$ | $\Delta J$ (%) [95% CI] | Holm $p$ | $\Delta E$ (%) | $\Delta$ Turns (%) | $\Delta$ Waits (abs) | $\Delta$ Makespan (%) |
 |---|---|---|---|---|---|---|---|
-| A: Full model (ref) | 29/30 | — | — | — | — | — | — |
-| B: No congestion ($\kappa=0$) | 29/30 | -0.16% [-0.38, +0.07] | 0.158 | -0.07% | -0.10 | +0.05 | -0.38 |
-| C: No speed choice (0.5 m/s) | 29/30 | +1.16% [+0.68, +1.65] | 0.000212 | +1.85% | +0.43 | +5.81 | -0.71 |
-| D: No best-of-$K$ ($K=1$) | 21/30 | +3.81% [+2.43, +5.19] | 5.00e-05 | +2.21% | +1.38 | +5.43 | +1.05 |
-| E: B2 turn-aware | 29/30 | +1.15% [+0.67, +1.64] | 0.000212 | +2.40% | +1.14 | +1.67 | -0.24 |
-| F: B1 distance-only | 29/30 | +6.48% [+4.82, +8.14] | 4.52e-07 | +5.21% | +6.52 (+27.3%) | +11.05 | +2.14 |
+| B (no cong) vs A (full) | 29 | -0.18% [-0.40, +0.05] | 0.124 | -0.28% | -1.11% | +0.86 | -0.60% |
+| C (no speed) vs A (full) | 29 | +1.64% [+1.11, +2.17] | 3.04e-06 | +2.22% | +2.22% | +7.07 | -0.70% |
+| D ($K=1$) vs A (full) | 21 | +3.66% [+2.27, +5.04] | 4.33e-05 | +2.10% | +5.71% | +5.43 | +3.09% |
+| E (B2 turn) vs A (full) | 29 | +1.63% [+1.06, +2.21] | 9.94e-06 | +2.91% | +5.41% | +2.07 | +0.20% |
+| F (B1 dist) vs A (full) | 29 | +6.41% [+4.97, +7.85] | 4.98e-09 | +4.93% | +26.21% | +12.72 | +7.27% |
+| G (fair B1) vs A (full) | 29 | +7.20% [+5.87, +8.52] | 7.35e-11 | +7.97% | +34.12% | -3.00 | +8.76% |
+| **F (B1) vs E (B2)** (turn/time) | 29 | **+4.70%** [+3.34, +6.07] | 5.51e-07 | +1.96% | +19.74% | +10.66 | +7.06% |
+| **G (fair B1) vs E (B2)** | 29 | **+5.47%** [+4.19, +6.75] | 9.75e-09 | +4.92% | +27.24% | -5.07 | +8.55% |
 
 ![Ablation Forest Plot](ablation.png)
 
 **Plain-words conclusions:**
-- **Turn awareness** is the strongest effect: B1 distance-only costs $+5.49\%$ to $+6.48\%$ more in $J$ and makes $+24.0\%$ to $+27.3\%$ more turns.
-- **Best-of-$K$ ($K=10$)** is the main multi-AGV improvement: $K=1$ costs $+3.07\%$ to $+3.81\%$ more and drops solved rate to 26/30 ($N=8$) and 21/30 ($N=14$).
-- **Speed choice** helps modestly: removing it raises $J$ by $+1.16\%$ to $+1.71\%$ and increases waits.
-- **Full model vs. B2 turn-aware** difference is small ($+1.15\%$ to $+2.14\%$ worse for B2).
-- **Congestion multiplier** showed no measurable benefit in one-shot planning (removing it changed $J$ by $-0.08\%$ at $N=8$ and $-0.16\%$ with CI crossing zero at $N=14$).
+- **Decomposition (`F vs E`, `G vs E`, `E vs A`):** Turn/time awareness (`F vs E`) accounts for `+3.14%` to `+4.70%` in $J$ and `+17.2%` to `+19.7%` in turns. B1 was *not* artificially inflated by its near-free wait cost (`0.01`): fair B1 (`G vs E`, wait = $w_t\Delta t$) was even worse (`+4.40%` to `+5.47%` in $J$, trading waits for extra turns). Speed choice + energy weight (`E vs A`) adds a further `+1.63%` to `+2.09%`.
+- **Best-of-$K$ (`D vs A`):** Removing $K=10$ costs `+3.00%` to `+3.66%` in $J$ and drops solved rate to 26/30 ($N=8$) and 21/30 ($N=14$).
+- **Speed choice (`C vs A`):** Removing speed levels costs `+1.64%` to `+1.91%` in $J$ and increases waits.
+- **Congestion penalty (`B vs A`):** No measurable benefit in one-shot planning (`-0.08%`, $p_{\text{holm}}=0.020$ at $N=8$; `-0.18%`, $p_{\text{holm}}=0.124$ at $N=14$).
 
 ---
 
-## 4. Speed Formula, Thresholds, and Convexity (`python/exp_speed.py`)
+## 4. Warehouse Aisle Congestion Test (`python/exp_warehouse.py`)
 
-Defaults: `speeds=[0.3, 0.5, 0.7]`, `a0=3.0`, `a2=8.0`, `w_t=1.0`. Switching thresholds: $w_e/w_t = 0.2976$ ($0.5 \mid 0.7$) and $1.0417$ ($0.3 \mid 0.5$). Convexity in $\tau = 1/v$: slopes $-3.36 < -0.96$ (`convex=True`).
+14×9 warehouse grid with shelf blocks, $K=10$, 30 seeds (`9000..9029`). Sign convention: `variant - reference (kappa=0.5)` (positive = worse). Relative `%` = `100 * mean(diff) / mean(ref)`; waits reported in absolute steps only; Holm-adjusted across the 10 comparisons per $N$.
 
-| $w_e$ | $v^*$ (m/s) | Nearest level | Exact best level | Planner speed | Matches exact best? |
-|---|---|---|---|---|---|
-| 0 | $\infty$ | 0.7 | 0.7 | 0.7 | Yes |
-| 0.1 | 0.855 | 0.7 | 0.7 | 0.7 | Yes |
-| 0.25 | 0.630 | 0.7 | 0.7 | 0.7 | Yes |
-| 0.5 | 0.500 | 0.5 | 0.5 | 0.5 | Yes |
-| 1.0 | 0.397 | **0.3** | **0.5** | **0.5** | **Yes** (nearest fails) |
-| 2.0 | 0.315 | 0.3 | 0.3 | 0.3 | Yes |
-| 4.0 | 0.250 | 0.3 | 0.3 | 0.3 | Yes |
+- **$N=10$ solved:** `κ=0.0`: 30/30, `κ=0.5`: 30/30, `κ=2.0`: 30/30.
+- **$N=16$ solved:** `κ=0.0`: 26/30, `κ=0.5`: 25/30, `κ=2.0`: 25/30.
 
+| $N$ | $\kappa$ vs `0.5` | Metric | $n$ | Diff [95% CI] | Rel (%) | Holm $p$ |
+|---|---|---|---|---|---|---|
+| 10 | `0.0` | $J$ | 30 | -1.289 [-1.802, -0.776] | -0.23% | 0.000174 |
+| 10 | `0.0` | Makespan | 30 | -0.267 [-0.591, +0.058] | -0.54% | 0.310 |
+| 10 | `0.0` | SOC (steps) | 30 | -1.833 [-3.275, -0.392] | -0.61% | 0.0975 |
+| 10 | `0.0` | Waits (abs) | 30 | -0.833 [-1.593, -0.073] | — | 0.164 |
+| 10 | `0.0` | Turns | 30 | -0.100 [-0.250, +0.050] | -0.44% | 0.368 |
+| 10 | `2.0` | $J$ | 30 | +4.007 [+2.330, +5.684] | +0.71% | 0.000314 |
+| 10 | `2.0` | Makespan | 30 | +1.733 [+0.075, +3.392] | +3.53% | 0.164 |
+| 10 | `2.0` | SOC (steps) | 30 | +4.400 [+1.380, +7.420] | +1.47% | 0.0463 |
+| 10 | `2.0` | Waits (abs) | 30 | +2.867 [+0.627, +5.107] | — | 0.0975 |
+| 10 | `2.0` | Turns | 30 | -0.200 [-0.723, +0.323] | -0.88% | 0.440 |
+| 16 | `0.0` | $J$ | 25 | -6.400 [-11.726, -1.075] | -0.65% | 0.164 |
+| 16 | `0.0` | Makespan | 25 | -0.960 [-2.106, +0.186] | -1.57% | 0.677 |
+| 16 | `0.0` | SOC (steps) | 25 | -7.800 [-13.501, -2.099] | -1.46% | 0.0939 |
+| 16 | `0.0` | Waits (abs) | 25 | -1.200 [-3.190, +0.790] | — | 1.00 |
+| 16 | `0.0` | Turns | 25 | -0.040 [-0.779, +0.699] | -0.10% | 1.00 |
+| 16 | `2.0` | $J$ | 24 | +6.967 [-4.898, +18.832] | +0.70% | 1.00 |
+| 16 | `2.0` | Makespan | 24 | +1.083 [-1.295, +3.462] | +1.77% | 1.00 |
+| 16 | `2.0` | SOC (steps) | 24 | +3.750 [-4.267, +11.767] | +0.70% | 1.00 |
+| 16 | `2.0` | Waits (abs) | 24 | +1.667 [-3.456, +6.790] | — | 1.00 |
+| 16 | `2.0` | Turns | 24 | +1.292 [+0.276, +2.307] | +3.09% | 0.134 |
+
+---
+
+## 5. Speed Thresholds, Scaling, Diagnostic & Parity
+
+- **Speed thresholds (`exp_speed.py`):** Thresholds $0.2976$ ($0.5\mid 0.7$) and $1.0417$ ($0.3\mid 0.5$); convex in $\tau=1/v$ (slopes $-3.36 < -0.96$); planner matched exact best level on **7/7** $w_e$ values (`0, 0.1, 0.25, 0.5, 1, 2, 4`).
+- **Scaling (`exp_scaling.py`, 12×12, 20 seeds):**
+  - $K=1$: $N=2$ `0.022s` (20/20) $\to$ $N=10$ `0.119s` (18/20) $\to$ $N=18$ `0.312s` (16/20) $\to$ $N=20$ `0.296s` (14/20).
+  - $K=10$: $N=2$ `0.040s` (20/20) $\to$ $N=10$ `0.328s` (20/20) $\to$ $N=18$ `1.558s` (19/20) $\to$ $N=20$ `1.205s` (19/20).
+- **Diagnostic (`exp_diagnostic.py`, not a proof):** At $N=10$ ($K=1$, 8×8), **8/8 (100.0%)** of `K=1` failures had the failing AGV's start cell crossed earlier by a higher-priority AGV.
+- **Parity (`check_parity.py`, 16×10 demo grid, 39 cases across 12 seeds + replanning):** **37/39 PASS** (tol `1e-6`): `13/13` Proposed (`full`), `13/13` B2 (`turn`), `11/13` B1 (`dist`). The 2 `dist` mismatches occur because equal-distance tie-breaking in JS vs Python picks different routes for AGV 0, changing downstream reservations. Certified gap `(C - LB)/LB` matched Python within `0.00e+00` on all 6 checked `full` instances.
+
+![Scaling](scaling.png)
 ![Speed Check](speed_check.png)
 
 ---
 
-## 5. Scaling (`python/exp_scaling.py`)
+## 6. Honest Limitations and Future Work
 
-12×12 map with central 2×2 obstacle, $K=1$, 6 seeds (`7000..7005`) per $N \in \{2, 4, \dots, 20\}$:
-
-| $N$ | Solved | Mean time (s) | Max time (s) |
-|---|---|---|---|
-| 2 | 6/6 | 0.026 | 0.029 |
-| 4 | 5/6 | 0.053 | 0.079 |
-| 6 | 6/6 | 0.061 | 0.067 |
-| 8 | 6/6 | 0.125 | 0.177 |
-| 10 | 6/6 | 0.133 | 0.191 |
-| 12 | 6/6 | 0.136 | 0.150 |
-| 14 | 6/6 | 0.156 | 0.177 |
-| 16 | 5/6 | 0.231 | 0.275 |
-| 18 | 6/6 | 0.270 | 0.485 |
-| 20 | 6/6 | 0.301 | 0.455 |
-
-![Scaling](scaling.png)
-
----
-
-## 6. Warehouse Aisle Congestion Test (`python/exp_warehouse.py`)
-
-14×9 warehouse grid with shelf blocks `{(x, y) for x in 2..11 for y in (2, 3, 5, 6)}`, $N=10$ AGVs, $K=10$, 30 seeds (`9000..9029`). All 30/30 instances were solved for $\kappa \in \{0.0, 0.5, 2.0\}$ (`n_common = 30`). Paired differences are versus default $\kappa = 0.5$:
-
-| Comparison vs $\kappa=0.5$ | Metric | Mean diff [95% CI] | Unadjusted $p$ |
-|---|---|---|---|
-| $\kappa = 0.0$ (no congestion) | Weighted cost $J$ | **-1.289** [-1.802, -0.776] (-0.22%) | 1.74e-05 |
-| $\kappa = 0.0$ | Waits (steps) | -0.833 [-1.593, -0.073] | 0.0328 |
-| $\kappa = 0.0$ | Makespan (steps) | -0.267 [-0.591, +0.058] (-0.49%) | 0.103 |
-| $\kappa = 2.0$ (strong congestion) | Weighted cost $J$ | **+4.007** [+2.330, +5.684] (+0.71%) | 3.48e-05 |
-| $\kappa = 2.0$ | Waits (steps) | +2.867 [+0.627, +5.107] | 0.0139 |
-| $\kappa = 2.0$ | Makespan (steps) | +1.733 [+0.075, +3.392] (+3.84%) | 0.0411 |
-
-Removing the congestion term ($\kappa=0$) slightly improved one-shot weighted cost ($-0.22\%$), while a strong multiplier ($\kappa=2$) worsened weighted cost ($+0.71\%$), waits ($+2.87$ steps), and makespan ($+1.73$ steps).
-
----
-
-## 7. Parity Check (`python/check_parity.py`)
-
-Headless Node.js execution of the planner extracted from [`index.html`](../index.html) matched `python/algo.py` on **6/6** fixed 8×8 instances (`seeds 101..106`) with identical fleet costs and identical routes.
-
----
-
-## 8. Honest Limitations and Future Work
-
-**Limitations:**
-- All physical and congestion parameters are **assumed**, not calibrated on real hardware.
-- **Simulation only:** no physical AGV hardware validation was performed.
-- The **certified gap** is an upper bound that loosens with conflicts; an exact **MILP** was not built.
-- The **congestion multiplier** showed no measurable one-shot benefit on our test maps.
-- The **full model vs. B2** difference is small ($+1.15\%$ to $+2.14\%$).
-- **Energy saving alone** is not a robust headline metric (Report weighted cost $J$, turn reduction, and the Pareto front).
-
-**Future Work:**
-1. Exact MILP benchmark on 3–5 AGVs.
-2. Safe-Interval Path Planning (SIPP) extended with Pareto sets for heading and energy.
-3. Exact multi-objective search (e.g., EMOA\*) to capture unsupported Pareto points.
-4. Hardware parameter calibration on a differential-drive AGV and queueing calibration for $\kappa, p$.
-5. Completeness conditions on the heading-augmented graph.
+- **Assumed parameters, simulation only:** Not calibrated on physical AGV hardware.
+- **Evaluation bias:** Planners are scored with the proposed planner's weighted objective $J$; neutral metrics (makespan, SOC, time, energy, turns, waits) and fair-B1 (`G`) are reported alongside.
+- **Certified gap is an upper bound:** No MILP was built; the bound loosens as conflicts increase.
+- **Congestion penalty:** Optional penalty, tested — no benefit in one-shot planning, strong settings hurt; no throughput or lifelong-operation data were collected.
+- **Incomplete prioritised planning:** Fails on the 4-vertex corridor-with-siding counterexample; start-vertex crossing by earlier AGVs occurred in 8/8 $K=1$ failures at $N=10$ (diagnostic, not a proof).
+- **Demo & parity:** The 3D/2D web demo was written by the coding agent and verified by `check_parity.py` (`37/39` cases, `13/13` Proposed).
+- **Study guide PDF:** `docs/P11_AGV_Routing_Study_Guide_Final.pdf` predates these Phase 1–3 corrections; the numbers in this file are the current ones.

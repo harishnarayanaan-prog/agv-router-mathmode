@@ -204,19 +204,81 @@
     border-radius: 3px;
     display: inline-block;
   }
+  .highlight-band {
+    background: #134e4a;
+    color: #f0fdfa;
+    padding: 0.55rem 1.5rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .highlight-band cite {
+    display: inline-block;
+    margin-left: 0.4rem;
+    font-style: normal;
+    font-weight: 600;
+    color: #99f6e4;
+  }
+  .view3d-box {
+    width: 100%;
+    min-height: 320px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0f172a;
+  }
+  .toolbar-3d {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+  .toolbar-3d button.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .hud-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
+  }
+  .hud-item span { display: block; color: var(--muted); font-size: 0.72rem; }
+  .hud-item strong { font-size: 0.98rem; color: var(--navy); }
+  .scrub-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .scrub-row input[type="range"] { flex: 1; accent-color: var(--accent); }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>AGV Router — Multi-AGV Space-Time Simulation</h1>
-    <p>Ramanujan MathMode 2026 (P11) · Turn-, energy- and congestion-aware routing on a 16×10 warehouse grid</p>
+    <h1>AGV Router — Multi-AGV Space-Time Simulation (3D &amp; 2D)</h1>
+    <p>Ramanujan MathMode 2026 (P11) · Turn- and energy-aware multi-AGV routing on a 16×10 warehouse grid</p>
   </div>
   <nav class="nav-links">
     <a href="project.html">Project &amp; Math Page</a>
     <a href="https://github.com/harishnarayanaan-prog/agv-router-mathmode" target="_blank" rel="noopener">GitHub Repo</a>
   </nav>
 </header>
+<div class="highlight-band">
+  "This is an excellent opportunity to demonstrate your mathematical knowledge, analytical thinking and problem-solving skills by developing mathematical models and working simulations for real-world engineering and societal challenges."
+  <cite>— Ramanujan MathMode'2026 call for participation</cite>
+</div>
 
 <main>
   <aside class="card">
@@ -230,7 +292,7 @@
       <input id="slWe" type="range" min="0" max="4" step="0.05" value="0.5">
     </div>
     <div class="control-group">
-      <label for="slKappa">Congestion strength &kappa; <span id="valKappa">0.50</span></label>
+      <label for="slKappa">Congestion penalty (experimental; tested, no one-shot benefit) &kappa; <span id="valKappa">0.50</span></label>
       <input id="slKappa" type="range" min="0" max="2" step="0.1" value="0.5">
     </div>
     <div class="control-group">
@@ -240,20 +302,25 @@
     <div class="control-group">
       <label for="slMode">Visualised planner</label>
       <select id="slMode" style="width:100%;padding:0.4rem;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);">
-        <option value="full">Proposed (Turn + Energy + Congestion + Speed)</option>
+        <option value="full">Proposed (Turn + Energy + Speed + Optional Penalty)</option>
         <option value="turn">B2: Turn-aware (time only)</option>
         <option value="dist">B1: Distance-only</option>
       </select>
     </div>
 
     <div class="btn-row">
-      <button id="btnPlay" class="primary">Pause</button>
-      <button id="btnReset">Reset t=0</button>
-      <button id="btnNew">New Instance</button>
-      <button id="btnClearObs">Reset Obstacles</button>
+      <button id="btnPlay" class="primary" aria-label="Play or pause simulation">Pause</button>
+      <button id="btnReset" aria-label="Restart timeline at t=0">Restart</button>
+      <button id="btnNew" aria-label="Generate a new random fleet instance">New Instance</button>
+      <button id="btnClearObs" aria-label="Reset obstacles to default warehouse shelves">Reset Obstacles</button>
+    </div>
+    <div class="control-group" style="margin-top:0.75rem;">
+      <label for="slRate">Playback speed <span id="valRate">1.00x</span></label>
+      <input id="slRate" type="range" min="0.25" max="4" step="0.25" value="1">
     </div>
     <p class="hint">
-      Click any free cell on the grid to block it (and watch the fleet replan); click a blocked cell to unblock it.
+      Tap or click any free floor cell to block it (and watch the fleet replan); click a blocked cell to unblock it.
+      3D view: drag to orbit, wheel/pinch to zoom, right-drag/2-finger to pan.
       Toy parameters, simulation only.
     </p>
 
@@ -270,14 +337,44 @@
         <strong id="statusTitle">Warehouse Grid (16×10) — Proposed</strong>
         <span id="timeLabel">Time step t = 0</span>
       </div>
-      <div class="canvas-wrap">
+      <div class="toolbar-3d" role="toolbar" aria-label="View and camera controls">
+        <button id="btnView3D" class="active" aria-label="Switch to 3D view">3D View</button>
+        <button id="btnView2D" aria-label="Switch to 2D view">2D View</button>
+        <button id="btnSpaceTime" aria-label="Toggle 3D space-time trajectory view">Space-Time View</button>
+        <button id="btnReserved" aria-label="Toggle reserved cells overlay">Reserved Cells</button>
+        <button id="btnCamIso" aria-label="Isometric camera">Isometric</button>
+        <button id="btnCamTop" aria-label="Top-down camera">Top</button>
+        <button id="btnCamFollow" aria-label="Follow AGV 1 camera">Follow AGV</button>
+        <button id="btnCamAuto" aria-label="Auto-orbit camera">Auto-Orbit</button>
+      </div>
+      <div id="view3dFallbackMsg" class="hint" style="display:none;color:var(--warn);margin-bottom:0.4rem;"></div>
+      <div id="view3dWrap" class="view3d-box" aria-label="3D warehouse simulation canvas"></div>
+      <div id="view2dWrap" class="canvas-wrap" style="display:none;">
         <canvas id="gridCanvas" width="800" height="500"></canvas>
       </div>
-      <div class="legend">
-        <span><i class="swatch" style="background:#334155;"></i> Blocked shelf / obstacle (click to toggle)</span>
-        <span><i class="swatch" style="background:#0f766e;border-radius:50%;"></i> AGV (arrow shows heading)</span>
-        <span><i class="swatch" style="background:transparent;border:2px dashed #0f766e;"></i> Goal cell</span>
+      <div class="scrub-row">
+        <span>Timeline</span>
+        <input id="slScrub" type="range" min="0" max="1" step="0.1" value="0" aria-label="Timeline scrubber">
+        <span id="stepCounter">0 / 1</span>
       </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#3b82f6;"></i> 0.3 m/s</span>
+        <span><i class="swatch" style="background:#10b981;"></i> 0.5 m/s</span>
+        <span><i class="swatch" style="background:#f97316;"></i> 0.7 m/s</span>
+        <span><i class="swatch" style="background:#facc15;border-radius:50%;"></i> Turn hotspot</span>
+        <span><i class="swatch" style="background:#475569;"></i> Shelf</span>
+        <span><i class="swatch" style="background:#dc2626;"></i> User hazard</span>
+      </div>
+      <div class="hud-grid" aria-label="Live planner metrics">
+        <div class="hud-item"><span>Weighted Cost J</span><strong id="hudJ">-</strong></div>
+        <div class="hud-item"><span>Time (s)</span><strong id="hudTime">-</strong></div>
+        <div class="hud-item"><span>Energy (J)</span><strong id="hudEnergy">-</strong></div>
+        <div class="hud-item"><span>Turns</span><strong id="hudTurns">-</strong></div>
+        <div class="hud-item"><span>Waits</span><strong id="hudWaits">-</strong></div>
+        <div class="hud-item"><span>Makespan</span><strong id="hudMakespan">-</strong></div>
+        <div class="hud-item" title="upper bound on the gap to the optimum"><span>Certified Gap Upper Bound</span><strong id="hudGap">-</strong></div>
+      </div>
+      <p class="hint" style="margin-top:0.35rem;margin-bottom:0;">Certified Gap Upper Bound = (C<sub>PP</sub> &minus; LB) / LB with LB = &Sigma; h(start, h<sub>0</sub>), an <em>upper bound on the gap to the optimum</em>.</p>
     </section>
 
     <section class="card">
@@ -306,6 +403,8 @@
   </div>
 </main>
 
+<script src="vendor/three.min.js"></script>
+<script src="js/view3d.js"></script>
 <script>
 (function() {
   "use strict";
@@ -885,19 +984,88 @@
     requestAnimationFrame(loop);
   }
 
-  // Click to toggle obstacle
+  let view3d = null;
+  let use3D = true;
+  let spaceTimeOn = false;
+  let showReservedOn = false;
+  let followIdx = 0;
+
+  function computeCertifiedGapPct(g, agList, plan, mode) {
+    if (!plan) return null;
+    let lb = 0;
+    const cache = new Map();
+    for (const a of agList) {
+      let ht = cache.get(a.goal);
+      if (!ht) { ht = costToGo(g, a.goal, mode); cache.set(a.goal, ht); }
+      const v = ht.get(a.start + "|" + a.h0);
+      if (v === undefined) return null;
+      lb += v;
+    }
+    const c = fleetCost(plan, mode);
+    return lb > 0 ? (100 * (c - lb) / lb) : 0;
+  }
+
+  function updateHUD() {
+    const mode = document.getElementById("slMode").value;
+    const activePlan = plans[mode];
+    if (!activePlan) {
+      ["hudJ", "hudTime", "hudEnergy", "hudTurns", "hudWaits", "hudMakespan", "hudGap"].forEach(id => {
+        document.getElementById(id).textContent = "Failed";
+      });
+      return;
+    }
+    const m = evaluateFleet(activePlan);
+    document.getElementById("hudJ").textContent = m.J.toFixed(1);
+    document.getElementById("hudTime").textContent = m.time.toFixed(1);
+    document.getElementById("hudEnergy").textContent = m.energy.toFixed(1);
+    document.getElementById("hudTurns").textContent = String(m.turns);
+    document.getElementById("hudWaits").textContent = String(m.waits);
+    document.getElementById("hudMakespan").textContent = String(m.makespan);
+    const gap = computeCertifiedGapPct(buildGrid(), agents, activePlan, mode);
+    document.getElementById("hudGap").textContent = gap === null ? "-" : (gap.toFixed(2) + "%");
+  }
+
+  function sync3DScene() {
+    const mode = document.getElementById("slMode").value;
+    const activePlan = plans[mode];
+    updateHUD();
+    if (view3d) {
+      view3d.updateScene({
+        agents,
+        plan: activePlan,
+        blocked,
+        defaultBlocked: defaultBlocked(),
+        P,
+        turnAngleFn: turnAngle,
+        moveCostFn: moveCost,
+        spaceTimeMode: spaceTimeOn,
+        showReserved: showReservedOn,
+      });
+      const maxS = view3d.getMaxSteps();
+      const sc = document.getElementById("slScrub");
+      sc.max = String(maxS);
+      sc.value = "0";
+      document.getElementById("stepCounter").textContent = `0.0 / ${maxS}`;
+    }
+  }
+
+  function toggleCell(gx, gy) {
+    if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
+    const k = key(gx, gy);
+    if (agents.some(a => a.start === k || a.goal === k)) return;
+    if (blocked.has(k)) blocked.delete(k);
+    else blocked.add(k);
+    runAllPlanners();
+    sync3DScene();
+  }
+
+  // Click to toggle obstacle (2D canvas)
   document.getElementById("gridCanvas").addEventListener("click", (e) => {
     const canvas = e.currentTarget;
     const rect = canvas.getBoundingClientRect();
     const gx = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
     const gy = ROWS - 1 - Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
-    if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
-    const k = key(gx, gy);
-    // Don't block an AGV's start or goal
-    if (agents.some(a => a.start === k || a.goal === k)) return;
-    if (blocked.has(k)) blocked.delete(k);
-    else blocked.add(k);
-    runAllPlanners();
+    toggleCell(gx, gy);
   });
 
   function bindSlider(id, valId, fmt, regenAgents = false) {
@@ -911,6 +1079,7 @@
         agents = generateAgents(parseInt(el.value, 10), seed);
       }
       runAllPlanners();
+      sync3DScene();
     });
   }
 
@@ -919,25 +1088,79 @@
   bindSlider("slKappa", "valKappa", v => v.toFixed(2), false);
   bindSlider("slK", "valK", v => String(v), false);
 
-  document.getElementById("slMode").addEventListener("change", drawGrid);
-  document.getElementById("btnPlay").addEventListener("click", (e) => {
-    playing = !playing;
-    e.currentTarget.textContent = playing ? "Pause" : "Play";
+  document.getElementById("slRate").addEventListener("input", (e) => {
+    const r = parseFloat(e.target.value);
+    document.getElementById("valRate").textContent = r.toFixed(2) + "x";
+    if (view3d) view3d.setPlaybackRate(r);
   });
-  document.getElementById("btnReset").addEventListener("click", () => {
-    animTime = 0;
+
+  document.getElementById("slScrub").addEventListener("input", (e) => {
+    const t = parseFloat(e.target.value);
+    animTime = t;
+    if (view3d) view3d.setTime(t);
     drawGrid();
   });
+
+  document.getElementById("slMode").addEventListener("change", () => {
+    drawGrid();
+    sync3DScene();
+  });
+
+  document.getElementById("btnPlay").addEventListener("click", (e) => {
+    playing = !playing;
+    if (view3d) view3d.setPlaying(playing);
+    e.currentTarget.textContent = playing ? "Pause" : "Play";
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    animTime = 0;
+    if (view3d) view3d.setTime(0);
+    drawGrid();
+  });
+
   document.getElementById("btnNew").addEventListener("click", () => {
     seed += 17;
     agents = generateAgents(parseInt(document.getElementById("slFleet").value, 10), seed);
     runAllPlanners();
+    sync3DScene();
   });
+
   document.getElementById("btnClearObs").addEventListener("click", () => {
     blocked = defaultBlocked();
     agents = generateAgents(parseInt(document.getElementById("slFleet").value, 10), seed);
     runAllPlanners();
+    sync3DScene();
   });
+
+  function setViewMode(want3D) {
+    use3D = want3D && !!view3d;
+    document.getElementById("view3dWrap").style.display = use3D ? "block" : "none";
+    document.getElementById("view2dWrap").style.display = use3D ? "none" : "block";
+    document.getElementById("btnView3D").classList.toggle("active", use3D);
+    document.getElementById("btnView2D").classList.toggle("active", !use3D);
+    if (use3D && view3d) view3d.resize();
+  }
+
+  document.getElementById("btnView3D").addEventListener("click", () => setViewMode(true));
+  document.getElementById("btnView2D").addEventListener("click", () => setViewMode(false));
+  document.getElementById("btnSpaceTime").addEventListener("click", (e) => {
+    spaceTimeOn = !spaceTimeOn;
+    e.currentTarget.classList.toggle("active", spaceTimeOn);
+    if (view3d) view3d.setSpaceTime(spaceTimeOn);
+  });
+  document.getElementById("btnReserved").addEventListener("click", (e) => {
+    showReservedOn = !showReservedOn;
+    e.currentTarget.classList.toggle("active", showReservedOn);
+    if (view3d) view3d.setShowReserved(showReservedOn);
+  });
+  document.getElementById("btnCamIso").addEventListener("click", () => { if (view3d) view3d.setCameraPreset("iso"); });
+  document.getElementById("btnCamTop").addEventListener("click", () => { if (view3d) view3d.setCameraPreset("top"); });
+  document.getElementById("btnCamFollow").addEventListener("click", () => {
+    if (!view3d || agents.length === 0) return;
+    view3d.setCameraPreset("follow", followIdx % agents.length);
+    followIdx++;
+  });
+  document.getElementById("btnCamAuto").addEventListener("click", () => { if (view3d) view3d.setCameraPreset("auto"); });
 
   document.getElementById("btnSweep").addEventListener("click", () => {
     const savedWe = P.w_e;
@@ -967,8 +1190,46 @@
     out.innerHTML = html;
   });
 
-  agents = generateAgents(6, seed);
+  // Restore state from URL query string (?n=10&we=0.5&kappa=0.5&k=10&seed=101&view=3d&mode=full)
+  const qs = new URLSearchParams(window.location.search);
+  let initN = 6;
+  if (qs.has("n")) { initN = Math.max(2, Math.min(14, parseInt(qs.get("n"), 10) || 6)); document.getElementById("slFleet").value = initN; document.getElementById("valFleet").textContent = String(initN); }
+  if (qs.has("we")) { const we = Math.max(0, Math.min(4, parseFloat(qs.get("we")) || 0.5)); document.getElementById("slWe").value = we; document.getElementById("valWe").textContent = we.toFixed(2); }
+  if (qs.has("kappa")) { const kap = Math.max(0, Math.min(2, parseFloat(qs.get("kappa")) || 0.5)); document.getElementById("slKappa").value = kap; document.getElementById("valKappa").textContent = kap.toFixed(2); }
+  if (qs.has("k")) { const kv = Math.max(1, Math.min(20, parseInt(qs.get("k"), 10) || 10)); document.getElementById("slK").value = kv; document.getElementById("valK").textContent = String(kv); }
+  if (qs.has("seed")) { seed = parseInt(qs.get("seed"), 10) || 101; }
+  if (qs.has("mode") && ["full", "turn", "dist"].includes(qs.get("mode"))) { document.getElementById("slMode").value = qs.get("mode"); }
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    playing = false;
+    document.getElementById("btnPlay").textContent = "Play";
+  }
+
+  agents = generateAgents(initN, seed);
   runAllPlanners();
+
+  if (window.AGVView3D) {
+    view3d = window.AGVView3D.createView3D({
+      container: document.getElementById("view3dWrap"),
+      cols: COLS,
+      rows: ROWS,
+      onCellClick: toggleCell,
+      onTimeUpdate: (t, maxS) => {
+        document.getElementById("slScrub").value = String(Math.min(maxS, t));
+        document.getElementById("stepCounter").textContent = `${t.toFixed(1)} / ${maxS}`;
+        document.getElementById("timeLabel").textContent = `Time step t = ${t.toFixed(1)} / ${maxS}`;
+      },
+      onErrorFallback: (msg) => {
+        const fb = document.getElementById("view3dFallbackMsg");
+        fb.textContent = "3D WebGL unavailable (" + msg + "); showing 2D view.";
+        fb.style.display = "block";
+        setViewMode(false);
+      }
+    });
+  }
+
+  sync3DScene();
+  setViewMode(qs.get("view") !== "2d" && !!view3d);
   requestAnimationFrame(loop);
 })();
 </script>

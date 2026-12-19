@@ -1,8 +1,11 @@
-# AGV Router — Turn-, Energy- and Congestion-Aware Multi-AGV Routing
+# AGV Router — Turn- and Energy-Aware Multi-AGV Routing
 
-**Live demo:** https://harishnarayanaan-prog.github.io/agv-router-mathmode/
+> "This is an excellent opportunity to demonstrate your mathematical knowledge, analytical thinking and problem-solving skills by developing mathematical models and working simulations for real-world engineering and societal challenges."
+> — *Ramanujan MathMode'2026 call for participation*
+
+**Live demo (3D & 2D):** https://harishnarayanaan-prog.github.io/agv-router-mathmode/
 **Project page:** https://harishnarayanaan-prog.github.io/agv-router-mathmode/project.html
-**Study guide:** [P11_AGV_Routing_Study_Guide_Final.pdf](docs/P11_AGV_Routing_Study_Guide_Final.pdf)
+**Study guide:** [P11_AGV_Routing_Study_Guide_Final.pdf](docs/P11_AGV_Routing_Study_Guide_Final.pdf) *(note: predates the Phase 1–3 corrections; current numbers are in [RESULTS_AND_LIMITATIONS.md](docs/RESULTS_AND_LIMITATIONS.md))*
 
 > Ramanujan MathMode 2026 — Problem P11: Graph-Theoretic Pathfinding and Intelligent Navigation for Autonomous Robots.
 > *All results use toy parameters in simulation only.*
@@ -19,86 +22,44 @@ Automated Guided Vehicles (AGVs) in warehouses, campuses, and factories are comm
 ## Our Solution
 
 We model the map as a directed graph $G = (V, E)$ with edge headings and plan conflict-free routes in a time-expanded state space $s = (v, \theta, t)$:
-- **Cost model:** Combines travel time, turning time, speed-dependent energy ($a_0 + a_2 q^2$), stop-start terms, and a BPR-style congestion multiplier $m_e(t) = 1 + \kappa(n_e(t)/W)^p \ge 1$.
-- **Speed levels:** Each move chooses among discrete speeds $Q = \{0.3, 0.5, 0.7\}\text{ m/s}$, creating a genuine time-energy trade-off governed by closed-form switching thresholds.
+- **Heading-aware cost & speed-dependent energy:** Combines travel time, turning time, speed-dependent energy ($a_0 + a_2 q^2$), and stop-start terms across discrete speed levels $Q = \{0.3, 0.5, 0.7\}\text{ m/s}$, governed by closed-form switching thresholds.
+- **Optional congestion penalty:** Includes an optional BPR-style multiplier $m_e(t) = 1 + \kappa(n_e(t)/W)^p \ge 1$, tested and found to show no benefit in one-shot planning (strong settings hurt).
 - **Space-time A\* & reservations:** Each AGV searches against a reservation table enforcing vertex, edge/swap, follower, and goal-parking constraints, guided by an exact static cost-to-go heuristic $h(v, \theta)$ proved admissible and consistent.
-- **Best of $K$ priority orders & replanning:** Tries $K$ random priority orders, keeps the lowest static weighted cost, and replans affected AGVs when a cell is blocked in the live demo.
+- **Certified gap bound & best of $K$ orders:** Tries $K$ random priority orders, keeps the lowest static weighted cost, and bounds the optimality gap via $LB = \sum_i h(s_i, \theta_i^0)$.
 
-## Interactive Demo Controls (`index.html`)
+## Interactive 3D & 2D Demo Controls (`index.html`)
 
-- **Fleet size (AGVs):** `2` to `14`
-- **Energy weight ($w_e$):** `0` to `4` (default `0.50`)
-- **Congestion strength ($\kappa$):** `0` to `2` (default `0.50`)
-- **Priority orders ($K$):** `1` to `20` (default `10`)
-- **Visualised planner:** Switch between `Proposed`, `B2: Turn-aware (time only)`, and `B1: Distance-only`
-- **Click any cell:** Blocks or unblocks that cell on the 16×10 grid and replans all three planners in real time
-- **Run $w_e$ Sweep:** Evaluates $w_e \in \{0, 0.1, 0.25, 0.5, 1, 2, 4\}$ on the current instance
-
-### The Three Planners
-
-All three planners are evaluated under the **same physical model** $J = w_t(\text{time} + \text{waits}\cdot\Delta t) + w_e\cdot\text{energy}$:
-- **B1 (Distance-only):** Minimises grid distance (`mode="dist"`), breaking equal-distance ties arbitrarily (which wastes turns).
-- **B2 (Turn-aware, time only):** Minimises physical travel + turning time at fixed speed `0.5 m/s` (`mode="turn"`). Because B1's tie-breaking is arbitrary, **B2 is the fair baseline**.
-- **Proposed:** Full model (`mode="full"`) with turning, speed-dependent energy, speed choice, and congestion multiplier.
-
-## Model Summary
-
-$$T(\theta, e, q) = \frac{d}{q} + \frac{\Delta\theta}{\omega} + t_{\text{stop}}\mathbf{1}[\Delta\theta > 0], \qquad E(\theta, e, q) = (a_0 + a_2 q^2)d + \beta\Delta\theta + \gamma\mathbf{1}[\Delta\theta > 0]$$
-$$c_{\text{move}} = w_t \, T \, m_e(t) + w_e \, E, \qquad m_e(t) = 1 + \kappa\left(\frac{n_e(t)}{W}\right)^p \ge 1$$
-
-## Algorithm
-
-```mermaid
-flowchart LR
-    A["Map & Obstacles -> Graph G=(V,E)"] --> B["Backward Dijkstra: Static Cost-to-Go h(v, theta)"]
-    B --> C["Sample K Random Priority Orders"]
-    C --> D["For each AGV: Space-Time A* on (v, theta, t)"]
-    D --> E["Update Reservation Table (vertex, swap, follower, park)"]
-    E --> F["Keep Lowest Fleet Cost J across K Orders"]
-    F --> G["Click Cell to Block -> Replan Fleet"]
-```
+- **3D Warehouse & Space-Time View:** Powered by vendored Three.js `0.128.0` (`vendor/three.min.js`), with speed-coloured trails, turn-hotspot markers, reserved-cell overlay, Space-Time $(x, y, t)$ trajectory view, orbit/pan/zoom, camera presets (`Isometric`, `Top`, `Follow AGV`, `Auto-Orbit`), timeline scrubber, and automatic 2D fallback if WebGL is unavailable.
+- **Sliders:** Fleet size (`2–14`), energy weight $w_e$ (`0–4`), optional congestion penalty $\kappa$ (`0–2`), priority orders $K$ (`1–20`), playback speed (`0.25x–4x`).
+- **Live HUD & Certified Gap Upper Bound:** Displays $J$, time, energy, turns, waits, makespan, and $(C_{\text{PP}} - LB)/LB$ live.
+- **Click any cell:** Blocks or unblocks that cell on the 16×10 grid and replans all three planners (`B1`, `B2`, `Proposed`) in real time.
 
 ## Results Summary *(toy parameters, simulation only)*
 
-- **Heuristic & turn checks (`check_lemmas.py`):** 14,400 move-heading-speed consistency checks with **0 violations**; 200 single-AGV A\* queries matched $h$ within `1.42e-14`; brute-force turn counts matched $2ab/(a+b)$ exactly on all 8 test pairs.
-- **Certified lower-bound gap (`exp_lowerbound.py`, $K=10$, 30/30 solved):** Mean upper bound on optimality gap is **2.65%** ($N=4$), **3.57%** ($N=6$), **6.00%** ($N=8$), and **6.97%** ($N=10$).
-- **Ablation (`exp_ablation.py`, 30 seeds per scenario, Holm-adjusted):**
-  - Distance-only B1 is **+5.49%** ($N=8$) to **+6.48%** ($N=14$) worse in $J$ and makes **+24.0%** to **+27.3%** more turns than the full model.
-  - $K=1$ is **+3.07%** ($N=8$) to **+3.81%** ($N=14$) worse and fails more often (26/30 and 21/30 solved vs 29/30 for $K=10$).
-  - Speed choice saves **1.16%–1.71%** in $J$; full model beats B2 by **1.15%–2.14%**.
-  - Congestion term ($\kappa=0.5$ vs $\kappa=0$) showed **no measurable benefit** ($-0.08\%$ at $N=8$, $-0.16\%$ with 95% CI crossing zero at $N=14$).
-- **Speed thresholds (`exp_speed.py`):** A\* planner speed matched the exact discrete optimum on all 7 $w_e$ values (`0.298` and `1.042` thresholds).
-- **Scaling (`exp_scaling.py`):** Smooth growth from **0.026 s** ($N=2$) to **0.301 s** ($N=20$) per $K=1$ fleet plan on a 12×12 grid.
-- **JS–Python parity (`check_parity.py`):** **6/6** fixed instances matched identically in cost and routes.
+Sign convention: `variant - reference` (positive = variant is worse). Relative `% = 100 * mean(diff) / mean(ref)`.
+
+- **Heuristic & turn checks (`check_lemmas.py`):** 14,400 move-heading-speed consistency checks with **0 violations**; 200 single-AGV A\* queries matched $h$ within `1.421e-14`; brute-force turn counts matched $2ab/(a+b)$ on all 8 test pairs.
+- **Certified lower-bound gap (`exp_lowerbound.py`, 8×8, 30 seeds):** $K=10$ mean upper bound over all 30/30 solved is **2.65%** ($N=4$), **3.57%** ($N=6$), **6.00%** ($N=8$), **6.97%** ($N=10$). Paired on seeds solved by both $K=1$ and $K=10$, $K=1$ is worse by **+2.43 pp** ($N=4$), **+2.15 pp** ($N=6$), **+2.68 pp** ($N=8$), **+3.62 pp** ($N=10$).
+- **Ablation decomposition (`exp_ablation.py`, 30 seeds, Holm-adjusted):**
+  - Distance-only B1 to Turn-aware B2 (`F vs E`): `+3.14%` ($N=8$, $n=28$) and `+4.70%` ($N=14$, $n=29$) in $J$; even with fair wait costs (`G vs E`), B1 is `+4.40%` ($N=8$) and `+5.47%` ($N=14$) worse.
+  - B2 to Full (`E vs A`, speed + energy weight): `+2.09%` ($N=8$, $n=28$) and `+1.63%` ($N=14$, $n=29$).
+  - Best-of-$K$ (`D vs A`, $K=1$): `+3.00%` ($N=8$, $n=26$, 3 failed) and `+3.66%` ($N=14$, $n=21$, 8 failed).
+  - Congestion penalty (`B vs A`, $\kappa=0$): `-0.08%` ($N=8$, $p_{\text{holm}}=0.020$) and `-0.18%` ($N=14$, $p_{\text{holm}}=0.124$) — no one-shot benefit.
+- **Scaling (`exp_scaling.py`, 12×12, 20 seeds):** $K=1$ mean time `0.022 s` ($N=2$) to `0.296 s` ($N=20$, 14/20 solved); $K=10$ mean time `0.040 s` ($N=2$) to `1.205 s` ($N=20$, 19/20 solved).
+- **JS–Python parity (`check_parity.py`, 16×10 demo grid, 39 cases):** `37/39 PASS` (`13/13` `full`, `13/13` `turn`, `11/13` `dist`; 2 `dist` cases differed due to tie-breaking affecting downstream reservations).
 
 ## What Is New
 
-In the retrieved literature we found no work that combines heading-aware cost, speed-dependent energy, a congestion multiplier and conflict-free prioritised planning with a stated proof that the heuristic stays admissible and consistent, together with a solver-free certified lower bound on the prioritised-planning gap.
+In the retrieved literature we found no work that combines heading-aware cost with speed-dependent energy, conflict-free prioritised planning, a heuristic proved admissible and consistent, a certified bound on the optimality gap, and closed-form speed and turn results.
 
 ## Honest Limitations
 
 - All physical and congestion parameters are **assumed**, not calibrated on hardware (simulation only).
-- Prioritised planning is neither complete nor globally optimal; the certified gap is an upper bound and no MILP was built.
-- The congestion multiplier showed no measurable one-shot benefit on our test maps.
-- Full model vs. turn-aware B2 difference is small (~1–2%), and energy saving alone is not robust without speed choice.
-
-## Repository Layout
-
-- `index.html` — Self-contained interactive 16×10 warehouse simulation
-- `project.html` — Judge-facing project and mathematics summary page
-- `python/algo.py` — Reference Python planner
-- `python/test_algo.py` — Unit tests
-- `python/common.py`, `python/check_lemmas.py`, `python/exp_*.py`, `python/check_parity.py` — Verification & experiment scripts
-- `results/` — Raw JSON and CSV experiment outputs
-- `docs/` — [MATHEMATICS.md](docs/MATHEMATICS.md), [LITERATURE.md](docs/LITERATURE.md), [RESULTS_AND_LIMITATIONS.md](docs/RESULTS_AND_LIMITATIONS.md), [DEMO_GUIDE.md](docs/DEMO_GUIDE.md), PNG figures, and [P11_AGV_Routing_Study_Guide_Final.pdf](docs/P11_AGV_Routing_Study_Guide_Final.pdf)
-
-## How to Run Locally
-
-- **Web demo:** Open `index.html` directly in any modern browser (no server required).
-- **Python tests:** `python python/test_algo.py`
+- Prioritised planning is incomplete (4-vertex corridor counterexample; 8/8 `K=1` failures at `N=10` had the failing AGV's start cell crossed earlier) and suboptimal; the certified gap is an upper bound and no MILP was built.
+- Optional congestion penalty showed no benefit in one-shot planning and strong settings hurt.
+- Planners are scored with the proposed planner's objective (neutral metrics and fair-B1 are reported alongside).
+- The study guide PDF in `docs/` predates these corrections; [RESULTS_AND_LIMITATIONS.md](docs/RESULTS_AND_LIMITATIONS.md) holds the current numbers.
 
 ## Licence
 
-[MIT License](LICENSE)
-
-**Author:** Harish Narayanaan V, IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai.
+[MIT License](LICENSE) — **Author:** Harish Narayanaan V, IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai.

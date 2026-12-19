@@ -1,0 +1,15 @@
+scenario,variant,label,solved,total,ref_only_failed
+8x8_N8,A_full,A full model,29,30,0
+8x8_N8,B_no_cong,B no congestion (kappa=0),29,30,0
+8x8_N8,C_no_speed,C no speed choice (0.5 m/s),29,30,0
+8x8_N8,D_K1,D no best-of-K (K=1),26,30,3
+8x8_N8,E_B2_turn,E B2 turn-aware,28,30,1
+8x8_N8,F_B1_dist,F B1 distance-only,29,30,0
+8x8_N8,G_fair_B1,G fair B1 (wait = w_t*dt),30,30,0
+10x10_N14,A_full,A full model,29,30,0
+10x10_N14,B_no_cong,B no congestion (kappa=0),29,30,0
+10x10_N14,C_no_speed,C no speed choice (0.5 m/s),29,30,0
+10x10_N14,D_K1,D no best-of-K (K=1),21,30,8
+10x10_N14,E_B2_turn,E B2 turn-aware,29,30,0
+10x10_N14,F_B1_dist,F B1 distance-only,29,30,0
+10x10_N14,G_fair_B1,G fair B1 (wait = w_t*dt),29,30,0
