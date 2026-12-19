@@ -1,0 +1,96 @@
+{
+  "defaults": {
+    "speeds": [
+      0.3,
+      0.5,
+      0.7
+    ],
+    "a0": 3.0,
+    "a2": 8.0,
+    "w_t": 1.0
+  },
+  "thresholds": {
+    "0.3_to_0.5": 1.0416666666666667,
+    "0.5_to_0.7": 0.29761904761904767
+  },
+  "convexity": {
+    "taus": [
+      1.4285714285714286,
+      2.0,
+      3.3333333333333335
+    ],
+    "energies": [
+      6.92,
+      5.0,
+      3.7199999999999998
+    ],
+    "slope_01": -3.36,
+    "slope_12": -0.9600000000000001,
+    "convex": true
+  },
+  "runs": [
+    {
+      "w_e": 0,
+      "v_star": null,
+      "best_level": 0.7,
+      "nearest_level": 0.7,
+      "planner_speed": 0.7,
+      "matches_best": true,
+      "matches_nearest": true
+    },
+    {
+      "w_e": 0.1,
+      "v_star": 0.8549879733383485,
+      "best_level": 0.7,
+      "nearest_level": 0.7,
+      "planner_speed": 0.7,
+      "matches_best": true,
+      "matches_nearest": true
+    },
+    {
+      "w_e": 0.25,
+      "v_star": 0.6299605249474366,
+      "best_level": 0.7,
+      "nearest_level": 0.7,
+      "planner_speed": 0.7,
+      "matches_best": true,
+      "matches_nearest": true
+    },
+    {
+      "w_e": 0.5,
+      "v_star": 0.5,
+      "best_level": 0.5,
+      "nearest_level": 0.5,
+      "planner_speed": 0.5,
+      "matches_best": true,
+      "matches_nearest": true
+    },
+    {
+      "w_e": 1,
+      "v_star": 0.3968502629920499,
+      "best_level": 0.5,
+      "nearest_level": 0.3,
+      "planner_speed": 0.5,
+      "matches_best": true,
+      "matches_nearest": false
+    },
+    {
+      "w_e": 2,
+      "v_star": 0.3149802624737183,
+      "best_level": 0.3,
+      "nearest_level": 0.3,
+      "planner_speed": 0.3,
+      "matches_best": true,
+      "matches_nearest": true
+    },
+    {
+      "w_e": 4,
+      "v_star": 0.25,
+      "best_level": 0.3,
+      "nearest_level": 0.3,
+      "planner_speed": 0.3,
+      "matches_best": true,
+      "matches_nearest": true
+    }
+  ]
+}

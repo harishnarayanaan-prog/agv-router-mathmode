@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGV Router — Project &amp; Mathematics (Ramanujan MathMode 2026, P11)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0f766e;
+    --accent-bg: #f0fdfa;
+    --navy: #1e3a5f;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #14b8a6;
+      --accent-bg: #134e4a;
+      --navy: #38bdf8;
+      --warn: #fbbf24;
+      --warn-bg: #292524;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #1e3a5f;
+    color: #ffffff;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .topbar strong { font-size: 0.95rem; }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .toc a {
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+  }
+  .toc a:hover { background: rgba(255,255,255,0.15); color: #ffffff; }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3rem;
+  }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.55rem;
+    line-height: 1.25;
+    color: var(--navy);
+  }
+  .hero p { margin: 0.4rem 0; color: var(--muted); }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .btn-primary { background: var(--accent); color: #ffffff; }
+  .btn-secondary { background: transparent; color: var(--navy); border: 2px solid var(--navy); }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.2rem;
+    color: var(--navy);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+  }
+  h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+  .eq {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    margin: 0.6rem 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    overflow-x: auto;
+  }
+  .warn-box {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn);
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    margin: 0.6rem 0;
+    font-size: 0.9rem;
+  }
+  .table-wrap { overflow-x: auto; margin: 0.6rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  th, td {
+    padding: 0.45rem 0.55rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th { color: var(--muted); font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  svg { max-width: 100%; height: auto; display: block; margin: 0.75rem auto; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin-bottom: 0.35rem; }
+  footer {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <strong>AGV Router · P11</strong>
+  <div class="toc">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#maths">Mathematics</a>
+    <a href="#algorithm">Algorithm</a>
+    <a href="#results">Results</a>
+    <a href="#novelty">What is New</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#demo">Demo Guide</a>
+    <a href="#refs">References</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Turn-, Energy- and Congestion-Aware Multi-AGV Routing on Graphs</h1>
+    <p><strong>Ramanujan MathMode 2026 · Problem P11</strong> — Graph-Theoretic Pathfinding and Intelligent Navigation for Autonomous Robots</p>
+    <p>Author: Harish Narayanaan V · IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai · <em>Simulation-only project, toy parameters</em></p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="index.html">Open the live simulation</a>
+      <a class="btn btn-secondary" href="https://github.com/harishnarayanaan-prog/agv-router-mathmode" target="_blank" rel="noopener">View code on GitHub</a>
+    </div>
+  </div>
+
+  <section id="problem" class="card">
+    <h2>1. The Problem</h2>
+    <p>Automated Guided Vehicles (AGVs) in warehouses and campuses are usually routed by shortest distance. A distance-only planner treats a 6 m <strong>staircase</strong> (5 turns) and a 6 m <strong>L-shape</strong> (1 turn) as identical, even though each turn forces the AGV to stop, rotate, and accelerate again—wasting time and battery energy.</p>
+    <svg viewBox="0 0 560 190" aria-label="Staircase route vs L-shape route">
+      <rect x="0" y="0" width="560" height="190" rx="8" fill="none"/>
+      <!-- Left: Staircase -->
+      <text x="130" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Route A: Staircase (6 m, 5 turns)</text>
+      <g stroke="#94a3b8" stroke-width="1" opacity="0.45">
+        <line x1="50" y1="40" x2="50" y2="160"/><line x1="90" y1="40" x2="90" y2="160"/><line x1="130" y1="40" x2="130" y2="160"/><line x1="170" y1="40" x2="170" y2="160"/>
+        <line x1="50" y1="40" x2="170" y2="40"/><line x1="50" y1="80" x2="170" y2="80"/><line x1="50" y1="120" x2="170" y2="120"/><line x1="50" y1="160" x2="170" y2="160"/>
+      </g>
+      <polyline points="50,160 90,160 90,120 130,120 130,80 170,80 170,40" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="90" cy="160" r="5" fill="#f59e0b"/><circle cx="90" cy="120" r="5" fill="#f59e0b"/>
+      <circle cx="130" cy="120" r="5" fill="#f59e0b"/><circle cx="130" cy="80" r="5" fill="#f59e0b"/>
+      <circle cx="170" cy="80" r="5" fill="#f59e0b"/>
+      <text x="110" y="180" text-anchor="middle" font-size="11" fill="#dc2626">T = 22.85 s, E = 43.92 J, J = 44.82</text>
+
+      <!-- Right: L-shape -->
+      <text x="420" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Route B: L-Shape (6 m, 1 turn)</text>
+      <g stroke="#94a3b8" stroke-width="1" opacity="0.45">
+        <line x1="340" y1="40" x2="340" y2="160"/><line x1="380" y1="40" x2="380" y2="160"/><line x1="420" y1="40" x2="420" y2="160"/><line x1="460" y1="40" x2="460" y2="160"/>
+        <line x1="340" y1="40" x2="460" y2="40"/><line x1="340" y1="80" x2="460" y2="80"/><line x1="340" y1="120" x2="460" y2="120"/><line x1="340" y1="160" x2="460" y2="160"/>
+      </g>
+      <polyline points="340,160 460,160 460,40" fill="none" stroke="#0f766e" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="460" cy="160" r="5" fill="#f59e0b"/>
+      <text x="400" y="180" text-anchor="middle" font-size="11" fill="#0f766e">T = 14.17 s, E = 32.78 J, J = 30.56 (-32%)</text>
+    </svg>
+  </section>
+
+  <section id="solution" class="card">
+    <h2>2. Our Solution &amp; Three Planners</h2>
+    <p>Each AGV is planned in a time-expanded state space <strong>s = (v, &theta;, t)</strong> (vertex, heading, discrete time step) against a shared reservation table enforcing vertex, swap/edge, follower, and goal-parking constraints. We compare three planners under the <strong>same physical cost J = w<sub>t</sub>(time + waits&middot;&Delta;t) + w<sub>e</sub>&middot;energy</strong>:</p>
+    <ul>
+      <li><strong>B1 (Distance-only):</strong> Minimises grid distance; breaks equal-length ties arbitrarily (wasting turns).</li>
+      <li><strong>B2 (Turn-aware, time only):</strong> Minimises travel + turning time at fixed speed 0.5 m/s (the fair baseline).</li>
+      <li><strong>Proposed (Full):</strong> Minimises turn-, speed-energy-, and congestion-weighted cost across speeds Q = {0.3, 0.5, 0.7} m/s using best of K priority orders.</li>
+    </ul>
+  </section>
+
+  <section id="maths" class="card">
+    <h2>3. The Mathematics</h2>
+    <h3>Cost Model &amp; Congestion Multiplier</h3>
+    <div class="eq">
+      T(&theta;, e, q) = d/q + &Delta;&theta;/&omega; + t<sub>stop</sub>&middot;1[&Delta;&theta; &gt; 0]<br>
+      E(&theta;, e, q) = (a<sub>0</sub> + a<sub>2</sub>q<sup>2</sup>)d + &beta;&Delta;&theta; + &gamma;&middot;1[&Delta;&theta; &gt; 0]<br>
+      m<sub>e</sub>(t) = 1 + &kappa;(n<sub>e</sub>(t) / W)<sup>p</sup> &ge; 1<br>
+      c(move) = w<sub>t</sub>&middot;T&middot;m<sub>e</sub>(t) + w<sub>e</sub>&middot;E, &nbsp;&nbsp; c(wait) = w<sub>t</sub>&Delta;t + w<sub>e</sub>P<sub>idle</sub>&Delta;t &ge; 0
+    </div>
+
+    <h3>Lemmas 1, 2 &amp; 3 (Admissibility, Consistency, Certified Gap Bound)</h3>
+    <ul>
+      <li><strong>Lemma 1 (Admissibility):</strong> Let h(v, &theta;) be the exact shortest static cost-to-go on (V &times; {0,1,2,3}) with m = 1. Dropping time from any feasible space-time continuation yields a static path; since m<sub>e</sub>(t) &ge; 1 and waits cost &ge; 0, true cost &ge; static cost &ge; h(v, &theta;).</li>
+      <li><strong>Lemma 2 (Consistency):</strong> For any move (v, &theta;, t) &rarr; (u, &phi;<sub>e</sub>, t+k), h(v, &theta;) &le; c<sub>0</sub>(&theta;, e) + h(u, &phi;<sub>e</sub>) &le; c(move) + h(u, &phi;<sub>e</sub>). For any wait, h(v, &theta;) &le; c(wait) + h(v, &theta;). Thus space-time A* is optimal per AGV given fixed reservations.</li>
+      <li><strong>Lemma 3 (Certified Lower Bound):</strong> Summing start cost-to-go values gives LB = &Sigma;<sub>i</sub> h(s<sub>i</sub>, &theta;<sub>i</sub><sup>0</sup>) &le; C<sub>OPT</sub> &le; C<sub>PP</sub>, so the optimality gap is bounded above by <strong>(C<sub>PP</sub> &minus; LB) / LB</strong> without needing a MILP solver.</li>
+    </ul>
+
+    <h3>Expected Turns &amp; Speed Choice</h3>
+    <ul>
+      <li><strong>Expected turns (standard identity):</strong> A uniformly random monotone path with a right-steps and b up-steps has expected turns <strong>2ab / (a + b)</strong> (e.g., 9 turns on a 10&times;10 grid vs 1 turn for an L-route).</li>
+      <li><strong>Speed optimum &amp; thresholds:</strong> On a straight edge, f(v) = d[w<sub>t</sub>/v + w<sub>e</sub>(a<sub>0</sub> + a<sub>2</sub>v<sup>2</sup>)] is minimised at <strong>v* = (w<sub>t</sub> / (2a<sub>2</sub>w<sub>e</sub>))<sup>1/3</sup></strong>. Because energy E(&tau;) = a<sub>0</sub> + a<sub>2</sub>/&tau;<sup>2</sup> is strictly convex in &tau; = 1/v, every discrete speed level is a supported Pareto point. Adjacent levels switch at <strong>w<sub>e</sub>/w<sub>t</sub> = (1/v<sub>1</sub> &minus; 1/v<sub>2</sub>) / (a<sub>2</sub>(v<sub>2</sub><sup>2</sup> &minus; v<sub>1</sub><sup>2</sup>))</strong>: <strong>0.298</strong> (0.5|0.7) and <strong>1.042</strong> (0.3|0.5). Do not round v*: at w<sub>e</sub> = 1, v* = 0.397 is closer to 0.3, yet 0.5 is optimal.</li>
+    </ul>
+  </section>
+
+  <section id="algorithm" class="card">
+    <h2>4. Algorithm Flow</h2>
+    <svg viewBox="0 0 720 120" aria-label="Algorithm flow diagram">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+        </marker>
+      </defs>
+      <g font-size="11" font-weight="600" text-anchor="middle">
+        <rect x="8" y="25" width="115" height="65" rx="8" fill="#1e3a5f"/><text x="65" y="53" fill="#fff">1. Graph G=(V,E)</text><text x="65" y="70" fill="#cbd5e1" font-size="9">4 headings, obstacles</text>
+        <line x1="123" y1="57" x2="145" y2="57" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="148" y="25" width="125" height="65" rx="8" fill="#0f766e"/><text x="210" y="53" fill="#fff">2. Heuristic h(v,&theta;)</text><text x="210" y="70" fill="#ccfbf1" font-size="9">Backward Dijkstra</text>
+        <line x1="273" y1="57" x2="295" y2="57" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="298" y="25" width="125" height="65" rx="8" fill="#d97706"/><text x="360" y="53" fill="#fff">3. Space-Time A*</text><text x="360" y="70" fill="#fef3c7" font-size="9">(v,&theta;,t) + Reservations</text>
+        <line x1="423" y1="57" x2="445" y2="57" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="448" y="25" width="120" height="65" rx="8" fill="#0f766e"/><text x="508" y="53" fill="#fff">4. Best of K Orders</text><text x="508" y="70" fill="#ccfbf1" font-size="9">Min static cost J</text>
+        <line x1="568" y1="57" x2="590" y2="57" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+        <rect x="593" y="25" width="118" height="65" rx="8" fill="#1e3a5f"/><text x="652" y="53" fill="#fff">5. Live Replan</text><text x="652" y="70" fill="#cbd5e1" font-size="9">Click cell to block</text>
+      </g>
+    </svg>
+  </section>
+
+  <section id="results" class="card">
+    <h2>5. Experimental Results (Toy Parameters, Simulation Only)</h2>
+    <ul>
+      <li><strong>Lemma checks:</strong> 14,400 move-heading-speed consistency checks &rarr; <strong>0 violations</strong>; 200 single-AGV A* queries matched h within <strong>1.42&times;10<sup>&minus;14</sup></strong>; brute-force turn counts matched 2ab/(a+b) on all 8 pairs.</li>
+      <li><strong>Speed thresholds:</strong> Planner matched exact best speed on all 7 w<sub>e</sub> values (thresholds 0.298 and 1.042).</li>
+      <li><strong>Scaling (12&times;12, K=1):</strong> Mean planning time grew smoothly from <strong>0.026 s</strong> (N=2) to <strong>0.301 s</strong> (N=20).</li>
+      <li><strong>JS–Python parity:</strong> <strong>6/6</strong> fixed instances matched identically in cost and routes.</li>
+    </ul>
+
+    <h3>Certified Upper Bound on Optimality Gap (8&times;8 map, 30 seeds)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N</th><th class="num">K=1 Solved</th><th class="num">K=1 Mean [95% CI]</th><th class="num">K=10 Solved</th><th class="num">K=10 Mean [95% CI]</th><th class="num">K=10 Max</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td class="num">29/30</td><td class="num">4.15% [1.51, 6.78]</td><td class="num">30/30</td><td class="num"><strong>2.65%</strong> [0.53, 4.76]</td><td class="num">29.58%</td></tr>
+          <tr><td>6</td><td class="num">29/30</td><td class="num">5.79% [3.42, 8.16]</td><td class="num">30/30</td><td class="num"><strong>3.57%</strong> [2.32, 4.82]</td><td class="num">13.74%</td></tr>
+          <tr><td>8</td><td class="num">26/30</td><td class="num">8.45% [6.13, 10.77]</td><td class="num">30/30</td><td class="num"><strong>6.00%</strong> [4.62, 7.37]</td><td class="num">17.53%</td></tr>
+          <tr><td>10</td><td class="num">22/30</td><td class="num">10.51% [8.22, 12.81]</td><td class="num">30/30</td><td class="num"><strong>6.97%</strong> [5.81, 8.13]</td><td class="num">13.33%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Inline SVG Chart: Certified Gap Bound -->
+    <svg viewBox="0 0 520 200" aria-label="Certified gap bound chart">
+      <line x1="60" y1="20" x2="60" y2="160" stroke="currentColor" stroke-width="1"/>
+      <line x1="60" y1="160" x2="480" y2="160" stroke="currentColor" stroke-width="1"/>
+      <text x="20" y="95" transform="rotate(-90 20 95)" font-size="11" text-anchor="middle" fill="currentColor">Gap Bound (%)</text>
+      <text x="120" y="178" font-size="11" text-anchor="middle" fill="currentColor">N=4</text>
+      <text x="220" y="178" font-size="11" text-anchor="middle" fill="currentColor">N=6</text>
+      <text x="320" y="178" font-size="11" text-anchor="middle" fill="currentColor">N=8</text>
+      <text x="420" y="178" font-size="11" text-anchor="middle" fill="currentColor">N=10</text>
+      <text x="52" y="164" font-size="10" text-anchor="end" fill="currentColor">0</text>
+      <text x="52" y="104" font-size="10" text-anchor="end" fill="currentColor">6</text>
+      <text x="52" y="44" font-size="10" text-anchor="end" fill="currentColor">12</text>
+      <!-- y = 160 - 10*val -->
+      <polyline points="120,118.5 220,102.1 320,75.5 420,54.9" fill="none" stroke="#d97706" stroke-width="2.5"/>
+      <circle cx="120" cy="118.5" r="4" fill="#d97706"/><circle cx="220" cy="102.1" r="4" fill="#d97706"/>
+      <circle cx="320" cy="75.5" r="4" fill="#d97706"/><circle cx="420" cy="54.9" r="4" fill="#d97706"/>
+      <polyline points="120,133.5 220,124.3 320,100.0 420,90.3" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+      <circle cx="120" cy="133.5" r="4" fill="#0f766e"/><circle cx="220" cy="124.3" r="4" fill="#0f766e"/>
+      <circle cx="320" cy="100.0" r="4" fill="#0f766e"/><circle cx="420" cy="90.3" r="4" fill="#0f766e"/>
+      <rect x="310" y="18" width="10" height="10" fill="#d97706"/><text x="325" y="27" font-size="11" fill="currentColor">K=1</text>
+      <rect x="370" y="18" width="10" height="10" fill="#0f766e"/><text x="385" y="27" font-size="11" fill="currentColor">K=10</text>
+    </svg>
+
+    <h3>Ablation vs Full Model (Paired &Delta;J %, 30 seeds, Holm-adjusted)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variant vs A (Full)</th><th class="num">8&times;8 (N=8) &Delta;J [95% CI]</th><th class="num">Holm p</th><th class="num">10&times;10 (N=14) &Delta;J [95% CI]</th><th class="num">Holm p</th></tr></thead>
+        <tbody>
+          <tr><td>B: No congestion (&kappa;=0)</td><td class="num">&minus;0.08% [&minus;0.14, &minus;0.01]</td><td class="num">0.034</td><td class="num">&minus;0.16% [&minus;0.38, +0.07]</td><td class="num">0.158</td></tr>
+          <tr><td>C: No speed choice (0.5 m/s)</td><td class="num">+1.71% [+0.59, +2.82]</td><td class="num">0.0094</td><td class="num">+1.16% [+0.68, +1.65]</td><td class="num">0.00021</td></tr>
+          <tr><td>D: No best-of-K (K=1)</td><td class="num">+3.07% [+1.55, +4.60]</td><td class="num">0.0014</td><td class="num">+3.81% [+2.43, +5.19]</td><td class="num">5.0e-05</td></tr>
+          <tr><td>E: B2 turn-aware</td><td class="num">+2.14% [+0.80, +3.49]</td><td class="num">0.0094</td><td class="num">+1.15% [+0.67, +1.64]</td><td class="num">0.00021</td></tr>
+          <tr><td>F: B1 distance-only</td><td class="num"><strong>+5.49%</strong> [+3.69, +7.29]</td><td class="num">8.3e-06</td><td class="num"><strong>+6.48%</strong> [+4.82, +8.14]</td><td class="num">4.5e-07</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="novelty" class="card">
+    <h2>6. What Is New</h2>
+    <p>In the retrieved literature we found no work that combines heading-aware cost, speed-dependent energy, a congestion multiplier and conflict-free prioritised planning with a stated proof that the heuristic stays admissible and consistent, together with a solver-free certified lower bound on the prioritised-planning gap.</p>
+  </section>
+
+  <section id="limitations" class="card">
+    <h2>7. Honest Limitations</h2>
+    <div class="warn-box">
+      <ul>
+        <li><strong>Assumed parameters, simulation only:</strong> Physical and congestion parameters are assumed, not measured on a real AGV.</li>
+        <li><strong>Congestion term:</strong> Showed no measurable one-shot benefit on our two test maps (&minus;0.08% and &minus;0.16%); kept as a modelling option.</li>
+        <li><strong>Small full-vs-B2 gap:</strong> Full model beats turn-aware B2 by 1.15%–2.14%; the main gains come from turn awareness (+5.5%–6.5% vs B1) and best-of-K (+3.1%–3.8% vs K=1).</li>
+        <li><strong>Incomplete &amp; suboptimal:</strong> Prioritised planning can fail on solvable instances (4-vertex corridor-with-siding counterexample). Certified gap is an upper bound; no MILP was built.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="demo" class="card">
+    <h2>8. 2-Minute Demo Guide</h2>
+    <ol>
+      <li>Open <a href="index.html">the live simulation</a> and show the 6 coloured AGVs on the 16&times;10 warehouse grid.</li>
+      <li>Point to <strong>"Same instance, three planners"</strong>: B1 wastes turns; B2 and Proposed cut turns and weighted cost J.</li>
+      <li>Drag <strong>Energy weight w<sub>e</sub></strong> to 2.0 and click <strong>Run w<sub>e</sub> Sweep</strong> to show the time-energy trade-off.</li>
+      <li><strong>Click any free cell</strong> to block it and watch the fleet replan and update the table live.</li>
+    </ol>
+  </section>
+
+  <section id="refs" class="card">
+    <h2>9. Key References (Verify Before Citing)</h2>
+    <ul>
+      <li>Xin et al. (2023) — Joint speed and conflict-free AGV routing (no turning costs). <em>Verify before citing.</em></li>
+      <li>Fransen &amp; Van Eekelen (2021) — Admissible turn-aware A* heuristic (single AGV). <em>Verify before citing.</em></li>
+      <li>Zhang et al. (2023) — MAPF with turn actions in CBS (no energy, speed, or congestion). <em>Verify before citing.</em></li>
+      <li>Kato et al. (2025); Salanova et al. (2026) — Multiplicative congestion penalties / cost inflation. <em>Verify before citing.</em></li>
+      <li>Morag et al. (2024, 2025); Ma et al. (2019) — Prioritised planning completeness and suboptimality. <em>Verify before citing.</em></li>
+    </ul>
+  </section>
+
+  <footer>
+    Harish Narayanaan V · IEEE CASS, Amrita Vishwa Vidyapeetham, Chennai · <a href="docs/RESULTS_AND_LIMITATIONS.md">Full Results &amp; Limitations</a> · <a href="docs/MATHEMATICS.md">Full Proofs</a>
+  </footer>
+</div>
+</body>
+</html>

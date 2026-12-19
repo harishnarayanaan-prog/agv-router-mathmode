@@ -1,0 +1,103 @@
+{
+  "consistency": {
+    "goals": [
+      [
+        0,
+        7
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        0,
+        6
+      ]
+    ],
+    "checked": 14400,
+    "violations": 0,
+    "max_violation": 0.0
+  },
+  "exactness": {
+    "queries": 200,
+    "max_diff": 1.4210854715202004e-14
+  },
+  "turn_formula": [
+    {
+      "a": 1,
+      "b": 1,
+      "paths": 2,
+      "brute_force": 1.0,
+      "formula": 1.0,
+      "diff": 0.0
+    },
+    {
+      "a": 2,
+      "b": 2,
+      "paths": 6,
+      "brute_force": 2.0,
+      "formula": 2.0,
+      "diff": 0.0
+    },
+    {
+      "a": 3,
+      "b": 2,
+      "paths": 10,
+      "brute_force": 2.4,
+      "formula": 2.4,
+      "diff": 0.0
+    },
+    {
+      "a": 3,
+      "b": 3,
+      "paths": 20,
+      "brute_force": 3.0,
+      "formula": 3.0,
+      "diff": 0.0
+    },
+    {
+      "a": 4,
+      "b": 3,
+      "paths": 35,
+      "brute_force": 3.4285714285714284,
+      "formula": 3.4285714285714284,
+      "diff": 0.0
+    },
+    {
+      "a": 5,
+      "b": 5,
+      "paths": 252,
+      "brute_force": 5.0,
+      "formula": 5.0,
+      "diff": 0.0
+    },
+    {
+      "a": 6,
+      "b": 4,
+      "paths": 210,
+      "brute_force": 4.8,
+      "formula": 4.8,
+      "diff": 0.0
+    },
+    {
+      "a": 8,
+      "b": 8,
+      "paths": 12870,
+      "brute_force": 8.0,
+      "formula": 8.0,
+      "diff": 0.0
+    }
+  ]
+}

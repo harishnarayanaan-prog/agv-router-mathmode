@@ -1,0 +1,8 @@
+w_e,v_star,best_level,nearest_level,planner_speed,matches_best,matches_nearest
+0,,0.7,0.7,0.7,True,True
+0.1,0.8549879733383485,0.7,0.7,0.7,True,True
+0.25,0.6299605249474366,0.7,0.7,0.7,True,True
+0.5,0.5,0.5,0.5,0.5,True,True
+1,0.3968502629920499,0.5,0.3,0.5,True,False
+2,0.3149802624737183,0.3,0.3,0.3,True,True
+4,0.25,0.3,0.3,0.3,True,True
